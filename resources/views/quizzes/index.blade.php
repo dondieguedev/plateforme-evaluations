@@ -98,6 +98,15 @@
                                         <span class="badge {{ $vis['class'] }}">
                                             <i class="bi {{ $vis['icon'] }} me-1"></i>{{ $vis['label'] }}
                                         </span>
+                                        @if($quiz->is_locked)
+                                            <span class="badge bg-danger d-block mt-1" style="background:var(--neutral-text)!important;">
+                                                <i class="bi bi-lock-fill me-1"></i>Verrouillé
+                                            </span>
+                                        @elseif($quiz->starts_at || $quiz->ends_at)
+                                            <span class="badge d-block mt-1" style="background:var(--brand-tint);color:var(--brand);font-size:.7rem;">
+                                                <i class="bi bi-calendar-range me-1"></i>Créneau défini
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="text-end">
                                         <div class="btn-group" role="group">
@@ -118,6 +127,15 @@
                                                     <i class="bi bi-person-plus"></i>
                                                 </a>
                                             @endif
+                                            {{-- Bouton verrou rapide --}}
+                                            <form method="POST" action="{{ route('quizzes.toggle-lock', $quiz) }}" class="d-inline">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="btn btn-sm {{ $quiz->is_locked ? 'btn-primary' : 'btn-outline-primary' }}"
+                                                        title="{{ $quiz->is_locked ? 'Déverrouiller' : 'Verrouiller' }}">
+                                                    <i class="bi {{ $quiz->is_locked ? 'bi-unlock' : 'bi-lock' }}"></i>
+                                                </button>
+                                            </form>
                                             <a href="{{ route('quizzes.edit', $quiz) }}"
                                                class="btn btn-sm btn-outline-primary"
                                                title="Modifier">

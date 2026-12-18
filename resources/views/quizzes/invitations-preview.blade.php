@@ -13,7 +13,7 @@
         <a class="nav-link" href="{{ route('quizzes.edit', $quiz) }}">
             <i class="bi bi-pencil me-2"></i>Modifier
         </a>
-        <a class="nav-link active" href="{{ route('quizzes.invitations.index', $quiz) }}">
+        <a class="nav-link active" href="{{ route('quizzes.invitations', $quiz) }}">
             <i class="bi bi-person-plus me-2"></i>Invitations
         </a>
         <a class="nav-link" href="{{ route('quizzes.questions', $quiz) }}">
@@ -27,7 +27,7 @@
             <h4 class="mb-1 fw-bold">Aperçu de l'import</h4>
             <span class="text-muted small">{{ $quiz->title }}</span>
         </div>
-        <a href="{{ route('quizzes.invitations.index', $quiz) }}" class="btn btn-outline-secondary btn-sm">
+        <a href="{{ route('quizzes.invitations', $quiz) }}" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-x-lg me-1"></i>Annuler
         </a>
     </div>
@@ -87,7 +87,7 @@
                                 <th style="width:50px;">
                                     <input type="checkbox" class="form-check-input" id="checkAll" checked>
                                 </th>
-                                <th style="width:60px;">#</th>
+                                <th style="width:60px;">N°</th>
                                 <th>Email</th>
                                 <th>Statut</th>
                             </tr>
@@ -131,7 +131,7 @@
                         invitation(s) à envoyer
                     </div>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('quizzes.invitations.index', $quiz) }}" class="btn btn-outline-secondary">
+                        <a href="{{ route('quizzes.invitations', $quiz) }}" class="btn btn-outline-secondary">
                             Annuler
                         </a>
                         <button type="submit" class="btn btn-primary" id="btnSubmit">

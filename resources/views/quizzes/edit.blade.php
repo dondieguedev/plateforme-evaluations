@@ -74,6 +74,90 @@
                             @enderror
                         </div>
 
+                        <!-- Fenetre de passage -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-calendar-range me-1"></i>Fenetre de passage (optionnel)
+                            </label>
+                            <p class="text-muted small mb-3">
+                                Définissez le créneau pendant lequel les apprenants peuvent démarrer.
+                                Hors de ce créneau, le démarrage est bloqué automatiquement.
+                            </p>
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label for="starts_at" class="form-label small fw-semibold">
+                                        <i class="bi bi-calendar-check me-1"></i>Début de la fenetre
+                                    </label>
+                                    <input type="datetime-local" name="starts_at" id="starts_at"
+                                           class="form-control @error('starts_at') is-invalid @enderror"
+                                           value="{{ old('starts_at', $quiz->starts_at?->format('Y-m-d\TH:i')) }}">
+                                    @error('starts_at')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text">Vide = aucune restriction de début</div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="ends_at" class="form-label small fw-semibold">
+                                        <i class="bi bi-calendar-x me-1"></i>Fin de la fenetre
+                                    </label>
+                                    <input type="datetime-local" name="ends_at" id="ends_at"
+                                           class="form-control @error('ends_at') is-invalid @enderror"
+                                           value="{{ old('ends_at', $quiz->ends_at?->format('Y-m-d\TH:i')) }}">
+                                    @error('ends_at')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text">Vide = aucune restriction de fin</div>
+                                </div>
+                            </div>
+                            @if($quiz->starts_at || $quiz->ends_at)
+                                <div class="mt-3 p-3 rounded" style="background:var(--brand-tint);border:1px solid var(--brand-tint-strong);">
+                                    <i class="bi bi-calendar-check me-2" style="color:var(--brand);"></i>
+                                    <span class="small fw-semibold" style="color:var(--brand-dark);">Créneau actuel :</span>
+                                    <span class="small" style="color:var(--brand-dark);">
+                                        {{ $quiz->starts_at?->format('d/m/Y H:i') ?? 'Aucun début' }}
+                                        - {{ $quiz->ends_at?->format('d/m/Y H:i') ?? 'Aucune fin' }}
+                                    </span>
+                                </div>
+                            @endif
+                        </div>
+
+                        <!-- Verrou -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-shield-lock me-1"></i>Controle d'acces
+                            </label>
+                            <div class="p-3 rounded border d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div>
+                                    <div class="fw-semibold">
+                                        @if($quiz->is_locked)
+                                            <i class="bi bi-lock-fill me-2" style="color:var(--neutral-text);"></i>
+                                            Évaluation verrouillée
+                                        @else
+                                            <i class="bi bi-unlock me-2" style="color:var(--brand);"></i>
+                                            Évaluation déverrouillée
+                                        @endif
+                                    </div>
+                                    <div class="text-muted small">
+                                        @if($quiz->is_locked)
+                                            Les apprenants ne peuvent pas démarrer.
+                                        @else
+                                            Les apprenants peuvent démarrer (selon le créneau).
+                                        @endif
+                                    </div>
+                                </div>
+                                <form method="POST" action="{{ route('quizzes.toggle-lock', $quiz) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm {{ $quiz->is_locked ? 'btn-primary' : 'btn-outline-secondary' }}">
+                                        @if($quiz->is_locked)
+                                            <i class="bi bi-unlock me-1"></i>Déverrouiller
+                                        @else
+                                            <i class="bi bi-lock me-1"></i>Verrouiller
+                                        @endif
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
                         <!-- Visibilité -->
                         <div class="mb-4">
                             <label class="form-label fw-semibold">

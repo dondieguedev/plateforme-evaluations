@@ -21,6 +21,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('quizzes', QuizController::class);
     Route::get('/quizzes/{quiz}/questions', [QuizController::class, 'questions'])->name('quizzes.questions');
     Route::get('/quizzes/{quiz}/participations', [QuizController::class, 'participations'])->name('quizzes.participations');
+    Route::post('/quizzes/{quiz}/toggle-lock', [QuizController::class, 'toggleLock'])->name('quizzes.toggle-lock');
 
     // Invitations (quiz privé)
     Route::get('/quizzes/{quiz}/invitations', [QuizInvitationController::class, 'index'])->name('quizzes.invitations');

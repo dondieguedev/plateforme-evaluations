@@ -71,11 +71,55 @@
                                    value="{{ old('duration', 30) }}" 
                                    required>
                             <div class="form-text">
-                                Durée totale allouée pour passer l'évaluation
+                                Durée totale allouée à chaque apprenant une fois qu'il démarre
                             </div>
                             @error('duration')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                        </div>
+
+                        <!-- Fenetre de passage -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-calendar-range me-1"></i>Fenetre de passage (optionnel)
+                            </label>
+                            <p class="text-muted small mb-3">
+                                Définissez le créneau pendant lequel les apprenants peuvent démarrer.
+                                Hors de ce créneau, le démarrage est bloqué automatiquement.
+                            </p>
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label for="starts_at" class="form-label small fw-semibold">
+                                        <i class="bi bi-calendar-check me-1"></i>Début de la fenetre
+                                    </label>
+                                    <input type="datetime-local" name="starts_at" id="starts_at"
+                                           class="form-control @error('starts_at') is-invalid @enderror"
+                                           value="{{ old('starts_at') }}">
+                                    @error('starts_at')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text">Vide = aucune restriction de début</div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="ends_at" class="form-label small fw-semibold">
+                                        <i class="bi bi-calendar-x me-1"></i>Fin de la fenetre
+                                    </label>
+                                    <input type="datetime-local" name="ends_at" id="ends_at"
+                                           class="form-control @error('ends_at') is-invalid @enderror"
+                                           value="{{ old('ends_at') }}">
+                                    @error('ends_at')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text">Vide = aucune restriction de fin</div>
+                                </div>
+                            </div>
+                            <div class="mt-3 p-3 rounded" style="background:var(--brand-tint);border:1px solid var(--brand-tint-strong);">
+                                <i class="bi bi-info-circle me-2" style="color:var(--brand);"></i>
+                                <span class="small" style="color:var(--brand-dark);">
+                                    Exemple : examen du 1 janvier de 10h00 a 12h00. La durée de <strong>30 min</strong>
+                                    est le temps alloué à chaque apprenant une fois qu'il démarre dans ce créneau.
+                                </span>
+                            </div>
                         </div>
 
                         <!-- Visibilité -->
@@ -85,7 +129,6 @@
                             </label>
 
                             <div class="d-flex flex-column gap-2 mt-2">
-                                <!-- Brouillon -->
                                 <label class="d-flex align-items-start gap-3 p-3 border rounded cursor-pointer visibility-option"
                                        for="vis_draft" style="cursor:pointer;">
                                     <input class="form-check-input mt-1 flex-shrink-0"
@@ -100,7 +143,6 @@
                                     </div>
                                 </label>
 
-                                <!-- Public -->
                                 <label class="d-flex align-items-start gap-3 p-3 border rounded cursor-pointer visibility-option"
                                        for="vis_public" style="cursor:pointer;">
                                     <input class="form-check-input mt-1 flex-shrink-0"
@@ -115,7 +157,6 @@
                                     </div>
                                 </label>
 
-                                <!-- Privé -->
                                 <label class="d-flex align-items-start gap-3 p-3 border rounded cursor-pointer visibility-option"
                                        for="vis_private" style="cursor:pointer;">
                                     <input class="form-check-input mt-1 flex-shrink-0"

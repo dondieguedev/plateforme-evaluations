@@ -139,15 +139,43 @@
                         </a>
                     @endif
                 @else
-                    <form action="{{ route('participant.quizzes.start', $quiz) }}" method="POST" class="d-inline">
-                        @csrf
-                        <button type="submit" 
-                                class="btn btn-primary btn-lg px-5"
-                                onclick="return confirm('Êtes-vous prêt à commencer ? Le chronomètre démarrera immédiatement.')">
-                            <i class="bi bi-play-circle me-2"></i>
-                            Commencer le Quiz
-                        </button>
-                    </form>
+                    @php $blockReason = $quiz->accessBlockReason(); @endphp
+                    @if($blockReason)
+                        <div class="alert d-flex align-items-start gap-3 text-start mb-4"
+                             style="background:var(--neutral-surface-alt);border:1px solid var(--neutral-border);border-radius:10px;">
+                            <i class="bi bi-lock-fill flex-shrink-0 mt-1" style="font-size:1.5rem;color:var(--neutral-text-soft);"></i>
+                            <div>
+                                <div class="fw-bold">Démarrage impossible</div>
+                                <div class="text-muted">{{ $blockReason }}</div>
+                            </div>
+                        </div>
+                        @if($quiz->starts_at && now()->lt($quiz->starts_at))
+                            <div class="p-3 rounded mb-4 d-inline-block"
+                                 style="background:var(--brand-tint);border:1px solid var(--brand-tint-strong);">
+                                <i class="bi bi-calendar-check me-2" style="color:var(--brand);"></i>
+                                <span style="color:var(--brand-dark);">
+                                    Ouverture le <strong>{{ $quiz->starts_at->format('d/m/Y') }}</strong>
+                                    à <strong>{{ $quiz->starts_at->format('H:i') }}</strong>
+                                </span>
+                            </div>
+                        @endif
+                    @else
+                        <form action="{{ route('participant.quizzes.start', $quiz) }}" method="POST" class="d-inline">
+                            @csrf
+                            <button type="submit" 
+                                    class="btn btn-primary btn-lg px-5"
+                                    onclick="return confirm('Êtes-vous prêt à commencer ? Le chronomètre démarrera immédiatement.')">
+                                <i class="bi bi-play-circle me-2"></i>
+                                Commencer le Quiz
+                            </button>
+                        </form>
+                        @if($quiz->ends_at)
+                            <div class="mt-3 text-muted small">
+                                <i class="bi bi-calendar-x me-1"></i>
+                                Fermeture le <strong>{{ $quiz->ends_at->format('d/m/Y à H:i') }}</strong>
+                            </div>
+                        @endif
+                    @endif
                 @endif
             </div>
 

@@ -62,7 +62,13 @@
             transition: color .15s, background .15s;
         }
         .ep-navbar .nav-link:hover { color: var(--brand); background: var(--brand-tint); }
-        .ep-navbar .nav-link.active { color: var(--brand); font-weight: 600; }
+        .ep-navbar .nav-link.active {
+            color: var(--brand);
+            font-weight: 700;
+            background: var(--brand-tint);
+            border-bottom: 3px solid var(--brand);
+            border-radius: 6px 6px 0 0;
+        }
 
         /* Avatar dans la navbar */
         .ep-avatar {

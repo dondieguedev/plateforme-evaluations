@@ -16,10 +16,16 @@ class Quiz extends Model
         'duration',
         'is_published',
         'visibility',
+        'starts_at',
+        'ends_at',
+        'is_locked',
     ];
 
     protected $casts = [
         'is_published' => 'boolean',
+        'is_locked'    => 'boolean',
+        'starts_at'    => 'datetime',
+        'ends_at'      => 'datetime',
     ];
 
     public function user()
@@ -82,6 +88,59 @@ class Quiz extends Model
                      });
               });
         });
+    }
+
+    /**
+     * Le quiz est-il verrouillé par le createur ?
+     */
+    public function isLocked(): bool
+    {
+        return (bool) $this->is_locked;
+    }
+
+    /**
+     * La fenetre de passage est-elle ouverte maintenant ?
+     * - Si starts_at et ends_at sont null : pas de restriction
+     * - Sinon : on doit etre dans l'intervalle
+     */
+    public function isWindowOpen(): bool
+    {
+        $now = now();
+
+        if ($this->starts_at && $now->lt($this->starts_at)) {
+            return false; // pas encore commencé
+        }
+
+        if ($this->ends_at && $now->gt($this->ends_at)) {
+            return false; // terminé
+        }
+
+        return true;
+    }
+
+    /**
+     * Raison pour laquelle un apprenant ne peut pas démarrer.
+     * Retourne null si tout est bon.
+     */
+    public function accessBlockReason(): ?string
+    {
+        if ($this->is_locked) {
+            return 'Cette évaluation est actuellement bloquée par le créateur.';
+        }
+
+        $now = now();
+
+        if ($this->starts_at && $now->lt($this->starts_at)) {
+            return 'Cette évaluation ne sera disponible qu\'à partir du '
+                . $this->starts_at->translatedFormat('d/m/Y à H:i') . '.';
+        }
+
+        if ($this->ends_at && $now->gt($this->ends_at)) {
+            return 'La période de passage de cette évaluation est terminée depuis le '
+                . $this->ends_at->translatedFormat('d/m/Y à H:i') . '.';
+        }
+
+        return null;
     }
 
     /**

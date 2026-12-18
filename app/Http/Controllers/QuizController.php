@@ -40,6 +40,8 @@ class QuizController extends Controller
             'description' => 'nullable|string',
             'duration'    => 'required|integer|min:1',
             'visibility'  => 'required|in:draft,public,private',
+            'starts_at'   => 'nullable|date',
+            'ends_at'     => 'nullable|date|after_or_equal:starts_at',
         ]);
 
         $validated['user_id']      = auth()->id();
@@ -79,6 +81,8 @@ class QuizController extends Controller
             'description' => 'nullable|string',
             'duration'    => 'required|integer|min:1',
             'visibility'  => 'required|in:draft,public,private',
+            'starts_at'   => 'nullable|date',
+            'ends_at'     => 'nullable|date|after_or_equal:starts_at',
         ]);
 
         $validated['is_published'] = $validated['visibility'] !== 'draft';
@@ -87,6 +91,24 @@ class QuizController extends Controller
 
         return redirect()->route('quizzes.index')
             ->with('success', 'Évaluation mise à jour avec succès.');
+    }
+
+    /**
+     * Basculer le verrou d'un quiz (bloquer/debloquer)
+     */
+    public function toggleLock(Quiz $quiz)
+    {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $quiz->update(['is_locked' => ! $quiz->is_locked]);
+
+        $msg = $quiz->is_locked
+            ? 'Évaluation bloquée. Les apprenants ne peuvent plus démarrer.'
+            : 'Évaluation débloquée. Les apprenants peuvent à nouveau démarrer.';
+
+        return redirect()->back()->with('success', $msg);
     }
 
     /**

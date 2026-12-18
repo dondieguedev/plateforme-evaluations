@@ -64,12 +64,20 @@ class ParticipantController extends Controller{
      */
     public function start(Quiz $quiz)
     {
-        // Vérifier l'accès
+        // Vérifier l'accès (visibilité / invitation)
         $this->checkAccess($quiz);
 
-        // Vérifier si le quiz est publié (non brouillon)
+        // Brouillon interdit
         if ($quiz->visibility === 'draft') {
-            abort(403, 'Ce quiz n\'est pas encore disponible.');
+            abort(403, 'Cette évaluation n\'est pas encore disponible.');
+        }
+
+        // Verrou ou fenetre temporelle
+        $blockReason = $quiz->accessBlockReason();
+        if ($blockReason) {
+            return redirect()
+                ->route('participant.quizzes.show', $quiz)
+                ->with('error', $blockReason);
         }
 
         // Vérifier si l'utilisateur a déjà une participation en cours

@@ -54,12 +54,11 @@ class QuizInvitationController extends Controller
     // ──────────────────────────────────────────────
     // ÉTAPE 1 : analyse du fichier → aperçu (aucun envoi)
     // ──────────────────────────────────────────────
-    public function importExcel(Request $request, Quiz $quiz): RedirectResponse
-    {
+    public function importExcel(Request $request, Quiz $quiz): RedirectResponse{
         $this->authorizeOwner($quiz);
 
         $request->validate([
-            'file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120'], // 5 Mo max
+           'file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120'], // 5 Mo max
         ]);
 
         @set_time_limit(300);
@@ -67,17 +66,24 @@ class QuizInvitationController extends Controller
 
         try {
             $emails = InvitationsImport::extract($request->file('file'));
-        } catch (\Throwable $e) {
+        } 
+        catch (\Throwable $e) {
             report($e);
 
-            return back()->with('error', "Impossible de lire ce fichier. Vérifiez qu'il n'est pas corrompu ou protégé par mot de passe.");
+            $message = "Impossible de lire ce fichier. Vérifiez qu'il n'est pas corrompu ou protégé par mot de passe.";
+
+            if (config('app.debug')) {
+                $message .= ' [Détail : ' . $e->getMessage() . ']';
+            }
+
+            return back()->with('error', $message);
         }
 
         if (empty($emails)) {
             return back()->with('error', 'Aucune adresse email trouvée dans le fichier.');
         }
 
-        // On garde la liste 30 minutes en cache, liée à l'utilisateur et au quiz
+        // On garde la liste 30 minutes en cache pour l'aperçu
         $token = Str::random(40);
         Cache::put($this->cacheKey($quiz, $token), $emails, now()->addMinutes(30));
 
@@ -95,7 +101,7 @@ class QuizInvitationController extends Controller
 
         if (! is_array($emails) || empty($emails)) {
             return redirect()
-                ->route('quizzes.invitations.index', $quiz)
+                ->route('quizzes.invitations', $quiz)
                 ->with('error', "L'aperçu a expiré. Veuillez réimporter votre fichier.");
         }
 
@@ -124,7 +130,7 @@ class QuizInvitationController extends Controller
 
         if (! is_array($cached) || empty($cached)) {
             return redirect()
-                ->route('quizzes.invitations.index', $quiz)
+                ->route('quizzes.invitations', $quiz)
                 ->with('error', "L'aperçu a expiré. Veuillez réimporter votre fichier.");
         }
 
@@ -153,7 +159,7 @@ class QuizInvitationController extends Controller
         }
 
         return redirect()
-            ->route('quizzes.invitations.index', $quiz)
+            ->route('quizzes.invitations', $quiz)
             ->with('success', $message);
     }
 

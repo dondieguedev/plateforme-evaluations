@@ -2,7 +2,8 @@
 
 namespace App\Imports;
 
-use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\RichText\RichText;
 
 /**
  * Extraction intelligente des emails d'un fichier Excel / CSV.
@@ -10,8 +11,7 @@ use Maatwebsite\Excel\Facades\Excel;
  * Aucun format imposé :
  *   - pas besoin de colonne "email" ni d'en-tête
  *   - toutes les feuilles, lignes et colonnes sont analysées
- *   - plusieurs emails possibles dans une même cellule (; , espace, retour ligne)
- *   - gère "mailto:", espaces parasites, majuscules
+ *   - plusieurs emails possibles dans une même cellule
  *   - doublons supprimés, chaque adresse validée
  */
 class InvitationsImport
@@ -19,46 +19,88 @@ class InvitationsImport
     private const EMAIL_REGEX = '/[A-Z0-9._%+\-]+@[A-Z0-9](?:[A-Z0-9\-]*[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9\-]*[A-Z0-9])?)*\.[A-Z]{2,}/i';
 
     /**
-     * @param  \Illuminate\Http\UploadedFile|string  $file
+     * @param  \Illuminate\Http\UploadedFile  $file
      * @return array<string> emails uniques, en minuscules
      */
     public static function extract($file): array
     {
-        // toArray() lit toutes les feuilles : [feuille][ligne][colonne]
-        $sheets = Excel::toArray(new \stdClass(), $file);
+        $path = $file->getRealPath();
+        $ext  = strtolower($file->getClientOriginalExtension());
 
-        $emails = [];
+        // CSV / TXT : on lit le texte brut, c'est le plus fiable
+        if (in_array($ext, ['csv', 'txt'], true)) {
+            $content = file_get_contents($path);
 
-        foreach ($sheets as $rows) {
-            foreach ($rows as $row) {
-                foreach ($row as $cell) {
-                    if ($cell === null || $cell === '' || is_bool($cell)) {
-                        continue;
+            // Encodage : si ce n'est pas de l'UTF-8, on convertit
+            if (! mb_check_encoding($content, 'UTF-8')) {
+                $content = mb_convert_encoding($content, 'UTF-8', 'Windows-1252');
+            }
+
+            return self::findEmails([$content]);
+        }
+
+        // XLSX / XLS : lecture directe avec PhpSpreadsheet
+        $readerType = $ext === 'xls' ? 'Xls' : 'Xlsx';
+
+        try {
+            $reader = IOFactory::createReader($readerType);
+            $reader->setReadDataOnly(true);
+            $spreadsheet = $reader->load($path);
+        } catch (\Throwable $e) {
+            // Dernier essai : détection automatique du format
+            $reader = IOFactory::createReaderForFile($path);
+            $reader->setReadDataOnly(true);
+            $spreadsheet = $reader->load($path);
+        }
+
+        $texts = [];
+
+        foreach ($spreadsheet->getWorksheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $cells = $row->getCellIterator();
+                $cells->setIterateOnlyExistingCells(true);
+
+                foreach ($cells as $cell) {
+                    $value = $cell->getValue();
+
+                    if ($value instanceof RichText) {
+                        $value = $value->getPlainText();
                     }
 
                     // Les nombres (téléphones, etc.) ne sont pas des emails
-                    if (is_int($cell) || is_float($cell)) {
-                        continue;
+                    if (is_string($value) && strpos($value, '@') !== false) {
+                        $texts[] = $value;
                     }
+                }
+            }
+        }
 
-                    $text = (string) $cell;
+        $spreadsheet->disconnectWorksheets();
+        unset($spreadsheet);
 
-                    // Pas de "@" => rien à chercher
-                    if (strpos($text, '@') === false) {
-                        continue;
-                    }
+        return self::findEmails($texts);
+    }
 
-                    // Espaces insécables et caractères invisibles
-                    $text = preg_replace('/[\x{00A0}\x{200B}\x{FEFF}]/u', ' ', $text);
+    /**
+     * Cherche les emails dans une liste de textes.
+     *
+     * @param  array<string>  $texts
+     * @return array<string>
+     */
+    private static function findEmails(array $texts): array
+    {
+        $emails = [];
 
-                    if (preg_match_all(self::EMAIL_REGEX, $text, $matches)) {
-                        foreach ($matches[0] as $candidate) {
-                            $email = strtolower(trim($candidate, " \t\n\r\0\x0B.,;:<>()[]'\""));
+        foreach ($texts as $text) {
+            // Espaces insécables et caractères invisibles
+            $text = preg_replace('/[\x{00A0}\x{200B}\x{FEFF}]/u', ' ', $text) ?? $text;
 
-                            if (strlen($email) <= 255 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                                $emails[$email] = true; // clé = déduplication
-                            }
-                        }
+            if (preg_match_all(self::EMAIL_REGEX, $text, $matches)) {
+                foreach ($matches[0] as $candidate) {
+                    $email = strtolower(trim($candidate, " \t\n\r\0\x0B.,;:<>()[]'\""));
+
+                    if (strlen($email) <= 255 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        $emails[$email] = true; // clé = déduplication
                     }
                 }
             }
