@@ -42,10 +42,10 @@ class QuizController extends Controller
             'visibility'      => 'required|in:draft,public,private',
             'starts_at'       => 'nullable|date',
             'ends_at'         => 'nullable|date|after_or_equal:starts_at',
-            'auto_grade'      => 'boolean',
-            'exam_mode'       => 'boolean',
-            'zero_on_cheat'   => 'boolean',
-            'max_violations'  => 'integer|min:1|max:10',
+            'auto_grade'      => 'nullable',
+            'exam_mode'       => 'nullable',
+            'zero_on_cheat'   => 'nullable',
+            'max_violations'  => 'nullable|integer|min:1|max:10',
         ]);
 
         $validated['user_id']         = auth()->id();
@@ -53,7 +53,7 @@ class QuizController extends Controller
         $validated['auto_grade']      = $request->boolean('auto_grade');
         $validated['exam_mode']       = $request->boolean('exam_mode');
         $validated['zero_on_cheat']   = $request->boolean('zero_on_cheat');
-        $validated['max_violations']  = $validated['max_violations'] ?? 3;
+        $validated['max_violations']  = (int) ($request->input('max_violations', 3));
 
         Quiz::create($validated);
 
@@ -91,17 +91,17 @@ class QuizController extends Controller
             'visibility'     => 'required|in:draft,public,private',
             'starts_at'      => 'nullable|date',
             'ends_at'        => 'nullable|date|after_or_equal:starts_at',
-            'auto_grade'     => 'boolean',
-            'exam_mode'      => 'boolean',
-            'zero_on_cheat'  => 'boolean',
-            'max_violations' => 'integer|min:1|max:10',
+            'auto_grade'     => 'nullable',
+            'exam_mode'      => 'nullable',
+            'zero_on_cheat'  => 'nullable',
+            'max_violations' => 'nullable|integer|min:1|max:10',
         ]);
 
         $validated['is_published']   = $validated['visibility'] !== 'draft';
         $validated['auto_grade']     = $request->boolean('auto_grade');
         $validated['exam_mode']      = $request->boolean('exam_mode');
         $validated['zero_on_cheat']  = $request->boolean('zero_on_cheat');
-        $validated['max_violations'] = $validated['max_violations'] ?? 3;
+        $validated['max_violations'] = (int) ($request->input('max_violations', 3));
 
         $quiz->update($validated);
 
