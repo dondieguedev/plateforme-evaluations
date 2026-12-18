@@ -29,8 +29,10 @@ jobs:
             set -e
             cd /home/ubuntu/projets/evalpro
 
-            echo "==> Pull du code..."
-            git pull origin main
+            echo "==> Synchronisation du code..."
+            git fetch origin main
+            git reset --hard origin/main
+            git clean -fd
 
             echo "==> Maintenance activée..."
             php artisan down --retry=30
