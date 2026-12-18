@@ -35,13 +35,23 @@ class DashboardController extends Controller
             ->avg('score');
         $avgScore = $avgScore ? round($avgScore) : null;
 
-        // Temps moyen de passage (en minutes)
-        $avgDuration = Participation::whereIn('quiz_id', $myQuizIds)
-            ->whereIn('status', ['completed', 'graded'])
-            ->whereNotNull('started_at')
-            ->whereNotNull('completed_at')
-            ->select(DB::raw('AVG(TIMESTAMPDIFF(MINUTE, started_at, completed_at)) as avg_min'))
-            ->value('avg_min');
+        // Temps moyen de passage (en minutes) - compatible PostgreSQL et MySQL
+        $dbDriver = config('database.default');
+        if ($dbDriver === 'pgsql') {
+            $avgDuration = Participation::whereIn('quiz_id', $myQuizIds)
+                ->whereIn('status', ['completed', 'graded'])
+                ->whereNotNull('started_at')
+                ->whereNotNull('completed_at')
+                ->select(DB::raw("AVG(EXTRACT(EPOCH FROM (completed_at - started_at)) / 60) as avg_min"))
+                ->value('avg_min');
+        } else {
+            $avgDuration = Participation::whereIn('quiz_id', $myQuizIds)
+                ->whereIn('status', ['completed', 'graded'])
+                ->whereNotNull('started_at')
+                ->whereNotNull('completed_at')
+                ->select(DB::raw('AVG(TIMESTAMPDIFF(MINUTE, started_at, completed_at)) as avg_min'))
+                ->value('avg_min');
+        }
         $avgDuration = $avgDuration ? round($avgDuration) : null;
 
         // ── Mes évaluations récentes actives (publiées/privées) ───────────

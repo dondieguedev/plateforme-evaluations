@@ -46,7 +46,7 @@
                     @if($avgScore !== null)
                         <h3 class="h2 fw-bold mb-1">{{ $avgScore }}%</h3>
                     @else
-                        <h3 class="h2 fw-bold mb-1 text-muted">—</h3>
+                        <h3 class="h2 fw-bold mb-1 text-muted">-</h3>
                     @endif
                     <p class="text-muted mb-0">Score moyen</p>
                 </div>
@@ -62,7 +62,7 @@
                     @if($avgDuration !== null)
                         <h3 class="h2 fw-bold mb-1">{{ $avgDuration }} min</h3>
                     @else
-                        <h3 class="h2 fw-bold mb-1 text-muted">—</h3>
+                        <h3 class="h2 fw-bold mb-1 text-muted">-</h3>
                     @endif
                     <p class="text-muted mb-0">Temps moyen</p>
                 </div>
@@ -187,7 +187,7 @@
                                                 <span class="badge {{ $cls }}">{{ $score }}%</span>
                                             </td>
                                             <td class="text-muted small">
-                                                {{ $result->completed_at?->format('d/m/Y H:i') ?? '—' }}
+                                                {{ $result->completed_at?->format('d/m/Y H:i') ?? '-' }}
                                             </td>
                                         </tr>
                                     @endforeach

@@ -1,0 +1,63 @@
+name: Deploy EvalPro
+
+on:
+  push:
+    branches:
+      - main   # Déclenché à chaque push sur main
+
+jobs:
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # 1. Checkout du code (pour vérifier la syntaxe si besoin)
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Déploiement SSH sur le VPS
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: 22
+          script: |
+            set -e
+            cd /home/ubuntu/projets/evalpro
+
+            echo "==> Pull du code..."
+            git pull origin main
+
+            echo "==> Maintenance activée..."
+            php artisan down --retry=30
+
+            echo "==> Dépendances PHP..."
+            composer install --no-dev --optimize-autoloader --no-interaction --quiet
+
+            echo "==> Build assets Vite..."
+            npm ci --silent
+            npm run build
+
+            echo "==> Migrations..."
+            php artisan migrate --force
+
+            echo "==> Caches production..."
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+            php artisan event:cache
+
+            echo "==> Permissions storage..."
+            sudo chown -R ubuntu:www-data storage bootstrap/cache
+            chmod -R 775 storage bootstrap/cache
+
+            echo "==> Reload PHP-FPM..."
+            sudo systemctl reload php8.4-fpm
+
+            echo "==> Remise en ligne..."
+            php artisan up
+
+            echo "==> Deploiement termine !"
