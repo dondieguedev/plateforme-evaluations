@@ -14,7 +14,9 @@ class ParticipantController extends Controller{
      * Afficher la liste des quizzes disponibles
      */
     public function index() {
+        $user   = Auth::user();
         $quizzes = Quiz::with(['user', 'questions'])
+            ->accessibleBy($user)
             ->latest()
             ->paginate(12);
 
@@ -27,6 +29,9 @@ class ParticipantController extends Controller{
     }
 
     public function show(Quiz $quiz) {
+        // Vérifier l'accès au quiz (public ou invité pour privé)
+        $this->checkAccess($quiz);
+
         // Récupérer la participation de l'utilisateur (peut être null)
         $participation = $quiz->getUserParticipation(Auth::id());
 
@@ -59,9 +64,12 @@ class ParticipantController extends Controller{
      */
     public function start(Quiz $quiz)
     {
-        // Vérifier si le quiz est publié
-        if (!$quiz->is_published) {
-            abort(403, 'Ce quiz n\'est pas encore publié.');
+        // Vérifier l'accès
+        $this->checkAccess($quiz);
+
+        // Vérifier si le quiz est publié (non brouillon)
+        if ($quiz->visibility === 'draft') {
+            abort(403, 'Ce quiz n\'est pas encore disponible.');
         }
 
         // Vérifier si l'utilisateur a déjà une participation en cours
@@ -334,5 +342,29 @@ class ParticipantController extends Controller{
 
         // Mettre à jour le score total
         $participation->update(['score' => $totalScore]);
+    }
+
+    /**
+     * Vérifie que l'utilisateur connecté a accès au quiz.
+     * - draft   → accès refusé aux participants
+     * - public  → accès libre
+     * - private → accès uniquement si invité
+     */
+    private function checkAccess(Quiz $quiz): void
+    {
+        $user = Auth::user();
+
+        // Le créateur a toujours accès
+        if ($quiz->user_id === $user->id) {
+            return;
+        }
+
+        if ($quiz->visibility === 'draft') {
+            abort(403, 'Cette évaluation n\'est pas encore disponible.');
+        }
+
+        if ($quiz->visibility === 'private' && ! $quiz->userIsInvited($user)) {
+            abort(403, 'Vous n\'avez pas été invité(e) à cette évaluation.');
+        }
     }
 }

@@ -74,25 +74,61 @@
                             @enderror
                         </div>
 
-                        <!-- Statut de publication -->
+                        <!-- Visibilité -->
                         <div class="mb-4">
                             <label class="form-label fw-semibold">
-                                <i class="bi bi-eye me-1"></i>Statut de publication
+                                <i class="bi bi-eye me-1"></i>Visibilité *
                             </label>
-                            <div class="form-check">
-                                <input class="form-check-input" 
-                                       type="checkbox" 
-                                       name="is_published" 
-                                       id="is_published" 
-                                       value="1"
-                                       {{ old('is_published', $quiz->is_published) ? 'checked' : '' }}>
-                                <label class="form-check-label" for="is_published">
-                                    Publier ce quiz (le rendre visible pour les participants)
+
+                            <div class="d-flex flex-column gap-2 mt-2">
+                                <label class="d-flex align-items-start gap-3 p-3 border rounded visibility-option"
+                                       for="vis_draft" style="cursor:pointer;">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="radio" name="visibility" id="vis_draft" value="draft"
+                                           {{ old('visibility', $quiz->visibility) === 'draft' ? 'checked' : '' }}>
+                                    <div>
+                                        <div class="fw-semibold d-flex align-items-center gap-2">
+                                            <i class="bi bi-file-earmark text-muted"></i>Brouillon
+                                        </div>
+                                        <div class="text-muted small">Visible uniquement par vous.</div>
+                                    </div>
+                                </label>
+
+                                <label class="d-flex align-items-start gap-3 p-3 border rounded visibility-option"
+                                       for="vis_public" style="cursor:pointer;">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="radio" name="visibility" id="vis_public" value="public"
+                                           {{ old('visibility', $quiz->visibility) === 'public' ? 'checked' : '' }}>
+                                    <div>
+                                        <div class="fw-semibold d-flex align-items-center gap-2">
+                                            <i class="bi bi-globe2 text-brand"></i>Public
+                                        </div>
+                                        <div class="text-muted small">Visible par tous les apprenants connectés.</div>
+                                    </div>
+                                </label>
+
+                                <label class="d-flex align-items-start gap-3 p-3 border rounded visibility-option"
+                                       for="vis_private" style="cursor:pointer;">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="radio" name="visibility" id="vis_private" value="private"
+                                           {{ old('visibility', $quiz->visibility) === 'private' ? 'checked' : '' }}>
+                                    <div>
+                                        <div class="fw-semibold d-flex align-items-center gap-2">
+                                            <i class="bi bi-lock text-brand"></i>Privé — sur invitation
+                                        </div>
+                                        <div class="text-muted small">Uniquement les apprenants invités auront accès.</div>
+                                    </div>
                                 </label>
                             </div>
-                            <div class="form-text">
-                                Une fois publié, le quiz apparaîtra dans la liste des quizzes disponibles.
-                            </div>
+
+                            @if($quiz->visibility === 'private')
+                                <div class="mt-3">
+                                    <a href="{{ route('quizzes.invitations', $quiz) }}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-person-plus me-1"></i>Gérer les invitations
+                                        <span class="badge bg-primary ms-1">{{ $quiz->invitations()->count() }}</span>
+                                    </a>
+                                </div>
+                            @endif
                         </div>
 
                         <!-- Boutons -->

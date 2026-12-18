@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuizController;
+use App\Http\Controllers\QuizInvitationController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\ParticipantController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,13 @@ Route::middleware('auth')->group(function () {
     Route::resource('quizzes', QuizController::class);
     Route::get('/quizzes/{quiz}/questions', [QuizController::class, 'questions'])->name('quizzes.questions');
     Route::get('/quizzes/{quiz}/participations', [QuizController::class, 'participations'])->name('quizzes.participations');
+
+    // Invitations (quiz privé)
+    Route::get('/quizzes/{quiz}/invitations', [QuizInvitationController::class, 'index'])->name('quizzes.invitations');
+    Route::post('/quizzes/{quiz}/invitations', [QuizInvitationController::class, 'store'])->name('quizzes.invitations.store');
+    Route::post('/quizzes/{quiz}/invitations/import', [QuizInvitationController::class, 'importExcel'])->name('quizzes.invitations.import');
+    Route::post('/quizzes/{quiz}/invitations/{invitation}/resend', [QuizInvitationController::class, 'resend'])->name('quizzes.invitations.resend');
+    Route::delete('/quizzes/{quiz}/invitations/{invitation}', [QuizInvitationController::class, 'destroy'])->name('quizzes.invitations.destroy');
     
     // Routes pour les questions
     Route::prefix('quizzes/{quiz}')->group(function () {

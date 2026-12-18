@@ -78,33 +78,56 @@
                             @enderror
                         </div>
 
-                        <!-- Statut de publication -->
+                        <!-- Visibilité -->
                         <div class="mb-4">
                             <label class="form-label fw-semibold">
-                                <i class="bi bi-eye me-1"></i>Statut
+                                <i class="bi bi-eye me-1"></i>Visibilité *
                             </label>
-                            <div class="form-check">
-                                <input class="form-check-input" 
-                                       type="radio" 
-                                       name="is_published" 
-                                       id="draft" 
-                                       value="0"
-                                       {{ old('is_published', 0) == 0 ? 'checked' : '' }}>
-                                <label class="form-check-label" for="draft">
-                                    <span class="badge bg-warning">Brouillon</span>
-                                    - Visible uniquement par vous
+
+                            <div class="d-flex flex-column gap-2 mt-2">
+                                <!-- Brouillon -->
+                                <label class="d-flex align-items-start gap-3 p-3 border rounded cursor-pointer visibility-option"
+                                       for="vis_draft" style="cursor:pointer;">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="radio" name="visibility" id="vis_draft" value="draft"
+                                           {{ old('visibility', 'draft') === 'draft' ? 'checked' : '' }}>
+                                    <div>
+                                        <div class="fw-semibold d-flex align-items-center gap-2">
+                                            <i class="bi bi-file-earmark text-muted"></i>
+                                            Brouillon
+                                        </div>
+                                        <div class="text-muted small">Visible uniquement par vous. Non accessible aux apprenants.</div>
+                                    </div>
                                 </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" 
-                                       type="radio" 
-                                       name="is_published" 
-                                       id="published" 
-                                       value="1"
-                                       {{ old('is_published') == 1 ? 'checked' : '' }}>
-                                <label class="form-check-label" for="published">
-                                    <span class="badge bg-success">Publié</span>
-                                    - Visible par les participants
+
+                                <!-- Public -->
+                                <label class="d-flex align-items-start gap-3 p-3 border rounded cursor-pointer visibility-option"
+                                       for="vis_public" style="cursor:pointer;">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="radio" name="visibility" id="vis_public" value="public"
+                                           {{ old('visibility') === 'public' ? 'checked' : '' }}>
+                                    <div>
+                                        <div class="fw-semibold d-flex align-items-center gap-2">
+                                            <i class="bi bi-globe2 text-brand"></i>
+                                            Public
+                                        </div>
+                                        <div class="text-muted small">Visible par tous les apprenants connectés.</div>
+                                    </div>
+                                </label>
+
+                                <!-- Privé -->
+                                <label class="d-flex align-items-start gap-3 p-3 border rounded cursor-pointer visibility-option"
+                                       for="vis_private" style="cursor:pointer;">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="radio" name="visibility" id="vis_private" value="private"
+                                           {{ old('visibility') === 'private' ? 'checked' : '' }}>
+                                    <div>
+                                        <div class="fw-semibold d-flex align-items-center gap-2">
+                                            <i class="bi bi-lock text-brand"></i>
+                                            Privé — sur invitation
+                                        </div>
+                                        <div class="text-muted small">Uniquement les apprenants que vous invitez auront accès.</div>
+                                    </div>
                                 </label>
                             </div>
                         </div>

@@ -36,18 +36,19 @@ class QuizController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
+            'title'       => 'required|string|max:255',
             'description' => 'nullable|string',
-            'is_published' => 'required|boolean',
-            'duration' => 'required|integer|min:1',
+            'duration'    => 'required|integer|min:1',
+            'visibility'  => 'required|in:draft,public,private',
         ]);
 
-        $validated['user_id'] = auth()->id();
-        
+        $validated['user_id']      = auth()->id();
+        $validated['is_published'] = $validated['visibility'] !== 'draft';
+
         Quiz::create($validated);
 
         return redirect()->route('quizzes.index')
-            ->with('success', 'Quiz créé avec succès.');
+            ->with('success', 'Évaluation créée avec succès.');
     }
 
     /**
@@ -73,19 +74,19 @@ class QuizController extends Controller
      */
     public function update(Request $request, Quiz $quiz)
     {
-       // $this->authorize('update', $quiz);
-        
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
+            'title'       => 'required|string|max:255',
             'description' => 'nullable|string',
-            'duration' => 'required|integer|min:1',
-            'is_published' => 'boolean',
+            'duration'    => 'required|integer|min:1',
+            'visibility'  => 'required|in:draft,public,private',
         ]);
+
+        $validated['is_published'] = $validated['visibility'] !== 'draft';
 
         $quiz->update($validated);
 
         return redirect()->route('quizzes.index')
-            ->with('success', 'Quiz mis à jour avec succès.');
+            ->with('success', 'Évaluation mise à jour avec succès.');
     }
 
     /**

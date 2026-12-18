@@ -57,6 +57,11 @@ class GoogleController extends Controller
 
         request()->session()->regenerate();
 
+        // Lier les invitations en attente pour cet email
+        \App\Models\QuizInvitation::where('email', $user->email)
+            ->whereNull('accepted_at')
+            ->each(fn ($inv) => $inv->accept($user));
+
         return redirect()->intended(route('dashboard'));
     }
 }

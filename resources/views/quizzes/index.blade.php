@@ -87,29 +87,44 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="badge {{ $quiz->is_published ? 'bg-success' : 'bg-warning' }}">
-                                            {{ $quiz->is_published ? 'Publié' : 'Brouillon' }}
+                                        @php
+                                            $visibilityConfig = [
+                                                'draft'   => ['label' => 'Brouillon', 'icon' => 'bi-file-earmark', 'class' => 'bg-secondary'],
+                                                'public'  => ['label' => 'Public',    'icon' => 'bi-globe2',       'class' => 'bg-primary'],
+                                                'private' => ['label' => 'Privé',     'icon' => 'bi-lock',         'class' => 'bg-secondary'],
+                                            ];
+                                            $vis = $visibilityConfig[$quiz->visibility] ?? $visibilityConfig['draft'];
+                                        @endphp
+                                        <span class="badge {{ $vis['class'] }}">
+                                            <i class="bi {{ $vis['icon'] }} me-1"></i>{{ $vis['label'] }}
                                         </span>
                                     </td>
                                     <td class="text-end">
                                         <div class="btn-group" role="group">
-                                            <a href="{{ route('quizzes.participations', $quiz) }}" 
-                                               class="btn btn-sm btn-outline-info"
-                                               title="Voir les participants">
+                                            <a href="{{ route('quizzes.participations', $quiz) }}"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Participants">
                                                 <i class="bi bi-people"></i>
                                             </a>
-                                            <a href="{{ route('quizzes.questions', $quiz) }}" 
+                                            <a href="{{ route('quizzes.questions', $quiz) }}"
                                                class="btn btn-sm btn-outline-primary"
-                                               title="Voir les questions">
+                                               title="Questions">
                                                 <i class="bi bi-question-circle"></i>
                                             </a>
-                                            <a href="{{ route('quizzes.edit', $quiz) }}" 
-                                               class="btn btn-sm btn-outline-warning"
+                                            @if($quiz->visibility === 'private')
+                                                <a href="{{ route('quizzes.invitations', $quiz) }}"
+                                                   class="btn btn-sm btn-outline-primary"
+                                                   title="Invitations">
+                                                    <i class="bi bi-person-plus"></i>
+                                                </a>
+                                            @endif
+                                            <a href="{{ route('quizzes.edit', $quiz) }}"
+                                               class="btn btn-sm btn-outline-primary"
                                                title="Modifier">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
-                                            <button type="button" 
-                                                    class="btn btn-sm btn-outline-danger"
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary"
                                                     onclick="confirmDelete('{{ route('quizzes.destroy', $quiz) }}', '{{ $quiz->title }}')"
                                                     title="Supprimer">
                                                 <i class="bi bi-trash"></i>
