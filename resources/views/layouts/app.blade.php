@@ -26,13 +26,20 @@
         body { overflow-x: hidden; }
 
         /* ── Navbar ── */
+        /* ── Navbar fixe ── */
         .ep-navbar {
             background: #fff;
             border-bottom: 1px solid var(--neutral-border);
-            position: sticky;
+            position: fixed;
             top: 0;
+            left: 0;
+            right: 0;
             z-index: 1030;
+            box-shadow: 0 1px 8px rgba(0,0,0,.06);
         }
+
+        /* Compensation de la hauteur du header fixe */
+        body { padding-top: 66px; }
         .ep-navbar .navbar-brand {
             display: inline-flex;
             align-items: center;
