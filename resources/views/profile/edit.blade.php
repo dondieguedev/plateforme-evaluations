@@ -6,14 +6,6 @@
 @section('content')
 <div class="container py-4 py-lg-5">
 
-    @if(session('status') === 'profile-updated')
-        <div class="alert alert-primary alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-            <i class="bi bi-check-circle-fill me-2 flex-shrink-0"></i>
-            <div>Profil mis à jour avec succès.</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
     <div class="row g-4">
 
         {{-- ── Colonne gauche : carte identité ── --}}
@@ -83,82 +75,65 @@
 
         </div>
 
-        {{-- ── Colonne droite : formulaires ── --}}
+        {{-- ── Colonne droite ── --}}
         <div class="col-12 col-lg-8">
 
-            {{-- ── Informations du profil ── --}}
+            {{-- ── Informations du profil (lecture seule) ── --}}
             <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
                 <div class="card-body p-4">
                     <h3 class="h5 fw-bold mb-1" style="color:var(--neutral-text);">
                         <i class="bi bi-person me-2" style="color:var(--brand);"></i>Informations personnelles
                     </h3>
-                    <p class="text-muted mb-4" style="font-size:.875rem;">Mettez à jour vos informations de compte.</p>
+                    <p class="text-muted mb-4" style="font-size:.875rem;">
+                        Ces informations proviennent de votre compte Google et ne sont pas modifiables ici.
+                    </p>
 
-                    <form method="POST" action="{{ route('profile.update') }}" novalidate>
-                        @csrf
-                        @method('PATCH')
-
-                        <div class="row g-3">
-                            {{-- Nom --}}
-                            <div class="col-12 col-sm-6">
-                                <label for="name" class="form-label fw-semibold small">Nom complet</label>
-                                <input type="text"
-                                       id="name"
-                                       name="name"
-                                       class="form-control @error('name') is-invalid @enderror"
-                                       value="{{ old('name', $user->name) }}"
-                                       required autofocus
-                                       placeholder="Votre nom complet">
-                                @error('name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            {{-- Email --}}
-                            <div class="col-12 col-sm-6">
-                                <label for="email" class="form-label fw-semibold small">
-                                    Adresse email
-                                    <span class="badge ms-1" style="background:var(--brand-tint);color:var(--brand);font-size:.65rem;">vérifié par Google</span>
-                                </label>
-                                <input type="email"
-                                       id="email"
-                                       name="email"
-                                       class="form-control @error('email') is-invalid @enderror"
-                                       value="{{ old('email', $user->email) }}"
-                                       required
-                                       placeholder="votre@email.com">
-                                @error('email')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+                    <div class="row g-3">
+                        {{-- Nom --}}
+                        <div class="col-12 col-sm-6">
+                            <label for="name" class="form-label fw-semibold small">
+                                Nom complet
+                                <i class="bi bi-lock-fill ms-1 text-muted" style="font-size:.7rem;"></i>
+                            </label>
+                            <input type="text"
+                                   id="name"
+                                   class="form-control"
+                                   value="{{ $user->name }}"
+                                   readonly
+                                   tabindex="-1"
+                                   style="background:var(--neutral-surface-alt);cursor:not-allowed;">
                         </div>
 
-                        {{-- ID Google --}}
-                        @if($user->google_id)
-                            <div class="mt-3 p-3 rounded" style="background:var(--neutral-surface-alt);">
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="bi bi-google text-muted"></i>
-                                    <div>
-                                        <div class="text-muted small" style="font-size:.75rem;">Compte Google associé</div>
-                                        <div class="fw-semibold small" style="color:var(--neutral-text);">{{ $user->email }}</div>
-                                    </div>
-                                    <span class="badge ms-auto" style="background:var(--brand);color:#fff;font-size:.7rem;">Actif</span>
+                        {{-- Email --}}
+                        <div class="col-12 col-sm-6">
+                            <label for="email" class="form-label fw-semibold small">
+                                Adresse email
+                                <span class="badge ms-1" style="background:var(--brand-tint);color:var(--brand);font-size:.65rem;">vérifié par Google</span>
+                                <i class="bi bi-lock-fill ms-1 text-muted" style="font-size:.7rem;"></i>
+                            </label>
+                            <input type="email"
+                                   id="email"
+                                   class="form-control"
+                                   value="{{ $user->email }}"
+                                   readonly
+                                   tabindex="-1"
+                                   style="background:var(--neutral-surface-alt);cursor:not-allowed;">
+                        </div>
+                    </div>
+
+                    {{-- ID Google --}}
+                    @if($user->google_id)
+                        <div class="mt-3 p-3 rounded" style="background:var(--neutral-surface-alt);">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-google text-muted"></i>
+                                <div>
+                                    <div class="text-muted small" style="font-size:.75rem;">Compte Google associé</div>
+                                    <div class="fw-semibold small" style="color:var(--neutral-text);">{{ $user->email }}</div>
                                 </div>
+                                <span class="badge ms-auto" style="background:var(--brand);color:#fff;font-size:.7rem;">Actif</span>
                             </div>
-                        @endif
-
-                        <div class="d-flex align-items-center justify-content-between mt-4 pt-3"
-                             style="border-top:1px solid var(--neutral-border);">
-                            <div>
-                                @if(session('status') === 'profile-updated')
-                                    <span class="text-brand small"><i class="bi bi-check me-1"></i>Enregistré</span>
-                                @endif
-                            </div>
-                            <button type="submit" class="btn btn-primary px-4">
-                                <i class="bi bi-floppy me-2"></i>Enregistrer
-                            </button>
                         </div>
-                    </form>
+                    @endif
                 </div>
             </div>
 
