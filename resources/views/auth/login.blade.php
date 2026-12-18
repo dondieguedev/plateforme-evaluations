@@ -5,22 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Connexion - EvalPro</title>
 
-    <link rel="icon" type="image/png" href="/evalpro.png">
-
-    <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
+    <link rel="icon" type="image/png" href="{{ asset('evalpro.png') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- Charte EvalPro -->
-    <link href="/css/evalpro.css" rel="stylesheet">
+    <link href="{{ asset('css/evalpro.css') }}" rel="stylesheet">
 
     <style>
         :root {
             --brand: #326B65;
             --brand-dark: #28544F;
             --brand-tint: #E8F0EF;
+            --brand-tint-strong: #D3E2E0;
             --neutral-surface: #F8FAFA;
             --neutral-surface-alt: #F3F5F5;
             --neutral-border: #E2E8E8;
@@ -28,72 +23,66 @@
             --neutral-text-soft: #4A5554;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { overflow-x: hidden; }
 
         body {
-            background-color: var(--neutral-surface);
             min-height: 100vh;
+            background: var(--neutral-surface);
             font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
             display: flex;
             flex-direction: column;
         }
 
         /* ── Topbar ── */
-        .topbar {
+        .login-topbar {
             background: #fff;
             border-bottom: 1px solid var(--neutral-border);
-            padding: 0 1.5rem;
             height: 52px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            padding: 0 max(1rem, 5vw);
             position: sticky;
             top: 0;
-            z-index: 50;
+            z-index: 10;
+            flex-shrink: 0;
         }
-
-        .topbar-back {
+        .login-topbar a {
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
-            color: var(--neutral-text-soft);
-            font-size: 0.875rem;
+            gap: .4rem;
+            font-size: .875rem;
             font-weight: 500;
             text-decoration: none;
-            padding: 0.3rem 0.6rem;
+            padding: .3rem .6rem;
             border-radius: 6px;
-            transition: background 0.15s, color 0.15s;
+            transition: background .15s, color .15s;
+            color: var(--neutral-text-soft);
         }
-        .topbar-back:hover {
-            background: var(--brand-tint);
-            color: var(--brand);
-        }
-
-        .topbar-brand {
+        .login-topbar a:hover { background: var(--brand-tint); color: var(--brand); }
+        .login-topbar .brand-compact {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            font-weight: 600;
-            font-size: 0.9rem;
+            gap: .5rem;
             color: var(--brand);
-            text-decoration: none;
+            font-weight: 700;
+            font-size: .9rem;
         }
-        .topbar-brand img {
-            width: 28px;
-            height: 28px;
+        .login-topbar .brand-compact img {
+            width: 28px; height: 28px;
             object-fit: contain;
-            background: #fff;
             border-radius: 6px;
-            padding: 2px;
+            background: #fff;
         }
 
-        /* ── Wrapper centré ── */
+        /* ── Wrapper ── */
         .login-wrapper {
             flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2.5rem 1rem;
+            padding: 2rem 1rem;
         }
 
         /* ── Card ── */
@@ -102,204 +91,152 @@
             max-width: 420px;
             background: #fff;
             border: 1px solid var(--neutral-border);
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+            border-radius: 14px;
+            box-shadow: 0 8px 32px rgba(0,0,0,.07);
             overflow: hidden;
         }
 
-        /* ── Header card ── */
+        /* ── Header ── */
         .login-header {
             background: var(--neutral-surface-alt);
             border-bottom: 1px solid var(--neutral-border);
-            padding: 2.25rem 2rem 1.75rem;
+            padding: 2rem 2rem 1.75rem;
             text-align: center;
         }
-
         .login-logo {
-            width: 88px;
-            height: 88px;
+            width: 88px; height: 88px;
             object-fit: contain;
             display: block;
             margin: 0 auto 1rem;
             background: #fff;
             border-radius: 18px;
             padding: 10px;
-            box-shadow: 0 2px 10px rgba(50, 107, 101, 0.14);
+            box-shadow: 0 2px 10px rgba(50,107,101,.14);
         }
-
-        .login-brand-name {
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: var(--brand);
-            line-height: 1.1;
-        }
-
-        .login-brand-sub {
-            font-size: 0.72rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--neutral-text-soft);
-            margin-top: 0.2rem;
-        }
-
-        .login-tagline {
-            font-size: 0.9rem;
-            color: var(--neutral-text-soft);
-            margin-top: 0.75rem;
-        }
+        .login-title { font-size: 1.5rem; font-weight: 800; color: var(--brand); }
+        .login-subtitle { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--neutral-text-soft); margin-top: .15rem; }
+        .login-tagline { font-size: .875rem; color: var(--neutral-text-soft); margin-top: .75rem; }
 
         /* ── Corps ── */
-        .login-body {
-            padding: 1.75rem 2rem;
-        }
+        .login-body { padding: 1.75rem 2rem 1.5rem; }
 
-        /* Séparateur texte */
-        .divider {
+        /* ── Séparateur ── */
+        .ep-divider {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            font-size: 0.75rem;
+            gap: .75rem;
+            font-size: .75rem;
             color: var(--neutral-text-soft);
             margin-bottom: 1.25rem;
         }
-        .divider::before,
-        .divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--neutral-border);
-        }
+        .ep-divider::before,
+        .ep-divider::after { content: ''; flex: 1; height: 1px; background: var(--neutral-border); }
 
-        /* ── Bouton Google officiel (Google Brand Guidelines) ── */
+        /* ── Bouton Google officiel ── */
         .btn-google {
             display: flex;
             align-items: center;
             width: 100%;
-            height: 44px;
+            height: 46px;
             background: #fff;
             border: 1px solid #dadce0;
             border-radius: 4px;
             cursor: pointer;
             text-decoration: none;
             font-family: 'Google Sans', Roboto, Arial, sans-serif;
-            font-size: 14px;
+            font-size: .875rem;
             font-weight: 500;
             color: #3c4043;
-            letter-spacing: 0.25px;
-            transition: background 0.2s, box-shadow 0.2s;
-            overflow: hidden;
+            letter-spacing: .25px;
+            transition: background .2s, box-shadow .2s;
         }
         .btn-google:hover {
             background: #f8f9fa;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+            box-shadow: 0 1px 4px rgba(0,0,0,.18);
             color: #3c4043;
             border-color: #dadce0;
-            text-decoration: none;
         }
-        .btn-google:active {
-            background: #f1f3f4;
-        }
-
-        /* Zone logo Google */
+        .btn-google:active { background: #f1f3f4; }
         .btn-google-icon {
-            width: 44px;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 46px; height: 46px;
+            display: flex; align-items: center; justify-content: center;
             flex-shrink: 0;
         }
-        .btn-google-icon svg {
-            width: 20px;
-            height: 20px;
-        }
+        .btn-google-icon svg { width: 20px; height: 20px; }
+        .btn-google-label { flex: 1; text-align: center; padding-right: 46px; }
 
-        /* Texte centré optiquement */
-        .btn-google-label {
-            flex: 1;
-            text-align: center;
-            padding-right: 44px; /* compense la zone icône à gauche */
-        }
-
-        /* ── Lien retour sous le bouton ── */
-        .back-to-home {
+        /* ── Lien retour ── */
+        .login-back {
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
-            font-size: 0.82rem;
+            gap: .3rem;
+            font-size: .82rem;
             color: var(--neutral-text-soft);
             text-decoration: none;
-            margin-top: 1rem;
-            padding: 0.3rem 0.5rem;
+            padding: .3rem .4rem;
             border-radius: 5px;
-            transition: background 0.15s, color 0.15s;
+            transition: background .15s, color .15s;
         }
-        .back-to-home:hover {
-            background: var(--brand-tint);
-            color: var(--brand);
-        }
+        .login-back:hover { background: var(--brand-tint); color: var(--brand); }
 
         /* ── Footer card ── */
         .login-footer {
             border-top: 1px solid var(--neutral-border);
             padding: 1rem 2rem 1.25rem;
             text-align: center;
+            font-size: .75rem;
+            color: var(--neutral-text-soft);
         }
+        .login-footer a { color: var(--brand); text-decoration: none; }
+        .login-footer a:hover { text-decoration: underline; }
+        .trust-badges { display: flex; justify-content: center; gap: 1.25rem; margin-bottom: .6rem; }
+        .trust-badge { display: inline-flex; align-items: center; gap: .3rem; }
+        .trust-badge i { color: var(--brand); }
 
-        .trust-badges {
+        /* ── Alertes ── */
+        .ep-alert {
+            padding: .75rem 1rem;
+            border-radius: 8px;
+            font-size: .875rem;
+            margin-bottom: 1rem;
             display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            font-size: 0.75rem;
-            color: var(--neutral-text-soft);
-            margin-bottom: 0.6rem;
+            align-items: flex-start;
+            gap: .6rem;
         }
+        .ep-alert-danger { background: var(--neutral-surface-alt); border: 1px solid var(--neutral-border); color: var(--neutral-text); }
+        .ep-alert-info   { background: var(--brand-tint); border: 1px solid var(--brand-tint-strong); color: var(--brand-dark); }
 
-        .trust-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-
-        .login-footer p {
-            font-size: 0.75rem;
-            color: var(--neutral-text-soft);
-            margin: 0;
-        }
-        .login-footer a {
-            color: var(--brand);
-            text-decoration: none;
-        }
-        .login-footer a:hover {
-            text-decoration: underline;
+        @media (max-width: 480px) {
+            .login-header { padding: 1.5rem 1.25rem 1.25rem; }
+            .login-body   { padding: 1.25rem; }
+            .login-footer { padding: .75rem 1.25rem 1rem; }
+            .login-logo   { width: 72px; height: 72px; }
         }
     </style>
 </head>
 <body>
 
-    {{-- ── Topbar : retour accueil + nom marque ── --}}
-    <nav class="topbar">
-        <a href="{{ url('/') }}" class="topbar-back">
+    {{-- Topbar --}}
+    <nav class="login-topbar">
+        <a href="{{ url('/') }}">
             <i class="bi bi-chevron-left"></i>
             Retour à l'accueil
         </a>
-        <a href="{{ url('/') }}" class="topbar-brand">
-            <img src="/evalpro.png" alt="EvalPro">
+        <span class="brand-compact">
+            <img src="{{ asset('evalpro.png') }}" alt="EvalPro">
             EvalPro
-        </a>
+        </span>
     </nav>
 
-    {{-- ── Zone centrale ── --}}
+    {{-- Zone centrale --}}
     <div class="login-wrapper">
         <div class="login-card">
 
             {{-- Header --}}
             <div class="login-header">
-                <img src="/evalpro.png"
-                     alt="Logo EvalPro - Plateforme d'évaluation"
-                     class="login-logo">
-                <div class="login-brand-name">EvalPro</div>
-                <div class="login-brand-sub">Plateforme d'évaluation</div>
+                <img src="{{ asset('evalpro.png') }}" alt="Logo EvalPro - Plateforme d'évaluation" class="login-logo">
+                <div class="login-title">EvalPro</div>
+                <div class="login-subtitle">Plateforme d'évaluation</div>
                 <p class="login-tagline">Connectez-vous pour accéder à la plateforme</p>
             </div>
 
@@ -307,22 +244,20 @@
             <div class="login-body">
 
                 @if ($errors->any())
-                    <div class="alert alert-danger d-flex align-items-center alert-dismissible fade show mb-3" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill me-2 flex-shrink-0"></i>
+                    <div class="ep-alert ep-alert-danger">
+                        <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
                         <div>{{ $errors->first() }}</div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
 
                 @if (session('status'))
-                    <div class="alert alert-primary d-flex align-items-center alert-dismissible fade show mb-3" role="alert">
-                        <i class="bi bi-info-circle-fill me-2 flex-shrink-0"></i>
+                    <div class="ep-alert ep-alert-info">
+                        <i class="bi bi-info-circle-fill flex-shrink-0"></i>
                         <div>{{ session('status') }}</div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
 
-                <div class="divider">Authentification sécurisée</div>
+                <div class="ep-divider">Authentification sécurisée</div>
 
                 {{-- Bouton Google officiel --}}
                 <a href="{{ route('google.redirect') }}" class="btn-google" id="google-btn" role="button">
@@ -337,11 +272,9 @@
                     <span class="btn-google-label">Se connecter avec Google</span>
                 </a>
 
-                {{-- Lien retour accueil (Bootstrap Icons, chargé dans le head) --}}
-                <div class="text-center">
-                    <a href="{{ url('/') }}" class="back-to-home">
-                        <i class="bi bi-arrow-left"></i>
-                        Retour à la page d'accueil
+                <div class="text-center mt-3">
+                    <a href="{{ url('/') }}" class="login-back">
+                        <i class="bi bi-arrow-left"></i>Retour à la page d'accueil
                     </a>
                 </div>
 
@@ -350,16 +283,10 @@
             {{-- Footer --}}
             <div class="login-footer">
                 <div class="trust-badges">
-                    <span class="trust-badge">
-                        <i class="bi bi-shield-check"></i>
-                        Connexion sécurisée
-                    </span>
-                    <span class="trust-badge">
-                        <i class="bi bi-lock"></i>
-                        OAuth 2.0
-                    </span>
+                    <span class="trust-badge"><i class="bi bi-shield-check"></i>Connexion sécurisée</span>
+                    <span class="trust-badge"><i class="bi bi-lock"></i>OAuth 2.0</span>
                 </div>
-                <p>
+                <p class="mb-0">
                     En vous connectant, vous acceptez nos
                     <a href="#">conditions d'utilisation</a>.
                 </p>
@@ -368,8 +295,7 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.getElementById('google-btn').addEventListener('click', function () {
             this.innerHTML = `
