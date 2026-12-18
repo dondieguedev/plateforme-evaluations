@@ -17,11 +17,16 @@ class Participation extends Model
         'completed_at',
         'status',
         'score',
+        'violations',
+        'cheating_detected',
+        'blocked_at',
     ];
 
     protected $casts = [
-        'started_at' => 'datetime',
-        'completed_at' => 'datetime',
+        'started_at'        => 'datetime',
+        'completed_at'      => 'datetime',
+        'blocked_at'        => 'datetime',
+        'cheating_detected' => 'boolean',
     ];
 
     // Événement de démarrage (boot)

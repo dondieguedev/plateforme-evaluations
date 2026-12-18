@@ -3,6 +3,79 @@
 @section('title', 'Quiz : ' . $quiz->title)
 
 @section('content')
+
+{{-- ═══ MODAL PRÉ-DÉMARRAGE (Mode examen) ═══ --}}
+@if($quiz->exam_mode)
+<div id="exam-start-modal" style="
+    position:fixed;inset:0;z-index:9999;
+    background:rgba(24,32,31,.92);
+    display:flex;align-items:center;justify-content:center;padding:1rem;">
+    <div style="background:#fff;border-radius:14px;max-width:520px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);">
+        <div style="background:var(--brand);padding:1.5rem 2rem;">
+            <h2 style="color:#fff;font-size:1.3rem;font-weight:700;margin:0;">
+                <i class="bi bi-shield-exclamation me-2"></i>Mode examen - Regles importantes
+            </h2>
+        </div>
+        <div style="padding:2rem;">
+            <ul style="list-style:none;padding:0;margin:0 0 1.5rem;">
+                @foreach([
+                    ['bi-wifi','Assurez-vous d\'avoir une connexion Internet stable avant de commencer.'],
+                    ['bi-fullscreen','L\'évaluation s\'ouvre en plein écran obligatoire.'],
+                    ['bi-eye-slash','Ne quittez JAMAIS l\'écran de l\'évaluation (aucune autre fenêtre, aucun autre onglet).'],
+                    ['bi-camera-video','La surveillance est active. Toute sortie de l\'écran est enregistrée.'],
+                    ['bi-exclamation-triangle','Après '.($quiz->max_violations ?? 3).' violation(s), votre évaluation est bloquée automatiquement'.($quiz->zero_on_cheat ? ' et votre note est mise à 0' : '').'.'],
+                    ['bi-x-circle','Copier-coller, clic droit et impression d\'écran sont désactivés.'],
+                ] as [$icon, $text])
+                <li style="display:flex;align-items:flex-start;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--neutral-border);">
+                    <i class="bi {{ $icon }} flex-shrink-0 mt-1" style="color:var(--brand);font-size:1.1rem;"></i>
+                    <span style="font-size:.95rem;color:var(--neutral-text);">{{ $text }}</span>
+                </li>
+                @endforeach
+            </ul>
+            <button id="exam-start-confirm" class="btn btn-primary w-100" style="font-size:1.05rem;">
+                <i class="bi bi-play-circle me-2"></i>Je comprends, démarrer l'évaluation
+            </button>
+        </div>
+    </div>
+</div>
+
+{{-- Barre de statut anti-triche (visible en haut, cachée au début) --}}
+<div id="exam-status-bar" style="
+    display:none;position:fixed;top:66px;left:0;right:0;z-index:1020;
+    background:var(--brand);color:#fff;
+    padding:.4rem 1rem;font-size:.8rem;font-weight:600;
+    display:none;align-items:center;justify-content:space-between;gap:1rem;">
+    <span><i class="bi bi-shield-check me-1"></i>Mode examen actif - Surveillance en cours</span>
+    <span id="violations-counter" style="background:rgba(255,255,255,.2);padding:.2rem .6rem;border-radius:20px;">
+        Violations : <span id="violations-count">{{ $participation->violations ?? 0 }}</span> / {{ $quiz->max_violations ?? 3 }}
+    </span>
+</div>
+
+{{-- Alerte violation (flash en bas) --}}
+<div id="exam-violation-alert" style="
+    display:none;position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);
+    z-index:9998;background:var(--neutral-text);color:#fff;
+    border-radius:10px;padding:1rem 1.5rem;max-width:500px;width:90%;
+    box-shadow:0 8px 24px rgba(0,0,0,.3);align-items:center;gap:1rem;">
+    <i class="bi bi-exclamation-triangle-fill flex-shrink-0" style="font-size:1.5rem;"></i>
+    <span id="exam-warn-msg">Violation détectée.</span>
+</div>
+
+{{-- Écran de blocage final --}}
+<div id="exam-blocked-screen" style="
+    display:none;position:fixed;inset:0;z-index:9999;
+    background:var(--neutral-text);color:#fff;
+    flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;">
+    <i class="bi bi-lock-fill" style="font-size:4rem;margin-bottom:1rem;opacity:.7;"></i>
+    <h2 style="font-size:2rem;font-weight:800;margin-bottom:.5rem;">Évaluation bloquée</h2>
+    <p style="font-size:1.1rem;opacity:.8;max-width:450px;">
+        Le nombre de violations autorisées a été dépassé. Votre copie a été transmise automatiquement.
+        @if($quiz->zero_on_cheat) Votre note est 0. @endif
+    </p>
+    <p style="opacity:.6;font-size:.9rem;margin-top:1rem;">Redirection en cours...</p>
+</div>
+@endif
+
 <div class="container-fluid px-0">
     <!-- En-tête fixe -->
     <header class="navbar navbar-expand-lg navbar-light bg-white shadow-sm fixed-top py-2">
@@ -820,6 +893,141 @@ header.navbar {
     color: white;
 }
 </style>
+@endpush
+
+@push('scripts')
+{{-- ═══════════ MODE EXAMEN — SURVEILLANCE ═══════════ --}}
+@if($quiz->exam_mode)
+<script>
+(function() {
+    'use strict';
+
+    const VIOLATION_ROUTE  = "{{ route('participant.quizzes.violation', [$quiz, $participation]) }}";
+    const CSRF_TOKEN       = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const MAX_VIOLATIONS   = {{ $quiz->max_violations ?? 3 }};
+    const AUTO_GRADE       = {{ $quiz->auto_grade ? 'true' : 'false' }};
+    const ZERO_ON_CHEAT    = {{ $quiz->zero_on_cheat ? 'true' : 'false' }};
+
+    let violations    = {{ $participation->violations ?? 0 }};
+    let isBlocked     = {{ $participation->cheating_detected ? 'true' : 'false' }};
+    let inFullscreen  = false;
+
+    // ── Alerte violation ──────────────────────────────
+    function showWarning(msg, fatal) {
+        const el = document.getElementById('exam-violation-alert');
+        if (!el) return;
+        el.querySelector('#exam-warn-msg').textContent = msg;
+        el.style.display = 'flex';
+        if (fatal) {
+            el.style.background  = 'var(--neutral-text)';
+            el.style.color       = '#fff';
+        }
+        setTimeout(() => { if (!fatal) el.style.display = 'none'; }, 6000);
+    }
+
+    // ── Envoyer violation au serveur ──────────────────
+    async function reportViolation(reason) {
+        if (isBlocked) return;
+
+        try {
+            const res  = await fetch(VIOLATION_ROUTE, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
+                body: JSON.stringify({ reason })
+            });
+            const data = await res.json();
+
+            violations = data.violations;
+
+            if (data.blocked) {
+                isBlocked = true;
+                // Afficher écran de blocage
+                document.getElementById('exam-blocked-screen').style.display = 'flex';
+                document.getElementById('quiz-form').style.display = 'none';
+                // Rediriger apres 4 secondes
+                setTimeout(() => { window.location.href = data.redirect; }, 4000);
+            } else {
+                showWarning(data.message, false);
+            }
+        } catch (e) {
+            console.error('Violation report failed:', e);
+        }
+    }
+
+    // ── Fullscreen ────────────────────────────────────
+    function requestFullscreen() {
+        const el = document.documentElement;
+        if (el.requestFullscreen)        el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (el.mozRequestFullScreen)    el.mozRequestFullScreen();
+        else if (el.msRequestFullscreen)     el.msRequestFullscreen();
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+        inFullscreen = !!document.fullscreenElement;
+        if (!inFullscreen && !isBlocked) {
+            reportViolation('quit_fullscreen');
+            showWarning('Vous avez quitté le plein écran. Retournez en plein écran immédiatement.', false);
+            // Réessayer après 2s
+            setTimeout(requestFullscreen, 2000);
+        }
+    });
+
+    // ── Visibilité de la page (changement onglet/fenêtre) ──
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && !isBlocked) {
+            reportViolation('tab_switch');
+        }
+    });
+
+    // ── Focus window (revient apres avoir quitté) ────
+    window.addEventListener('blur', () => {
+        if (!isBlocked) {
+            reportViolation('window_blur');
+        }
+    });
+
+    // ── Blocage copier-coller et clic droit ──────────
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('copy',  e => e.preventDefault());
+    document.addEventListener('paste', e => e.preventDefault());
+    document.addEventListener('cut',   e => e.preventDefault());
+
+    // ── Blocage touches clavier suspectes ─────────────
+    document.addEventListener('keydown', e => {
+        // F11, Alt+Tab (détectable uniquement partiellement), Windows key
+        if (e.key === 'F11') { e.preventDefault(); return; }
+        if (e.altKey && e.key === 'Tab') { e.preventDefault(); return; }
+        // Ctrl+W, Ctrl+T, Ctrl+N (fermer/ouvrir onglet)
+        if (e.ctrlKey && ['w', 't', 'n'].includes(e.key.toLowerCase())) {
+            e.preventDefault(); return;
+        }
+        // Blocage PrintScreen
+        if (e.key === 'PrintScreen') {
+            e.preventDefault();
+            reportViolation('screenshot_attempt');
+        }
+    });
+
+    // ── Démarrage ─────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        // Lancer fullscreen après confirmation de l'alerte pré-démarrage
+        const startBtn = document.getElementById('exam-start-confirm');
+        if (startBtn) {
+            startBtn.addEventListener('click', () => {
+                document.getElementById('exam-start-modal').style.display = 'none';
+                requestFullscreen();
+                document.getElementById('exam-status-bar').style.display = 'flex';
+            });
+        } else {
+            requestFullscreen();
+            document.getElementById('exam-status-bar').style.display = 'flex';
+        }
+    });
+
+})();
+</script>
+@endif
 @endpush
 
 <!-- Partials inclus -->

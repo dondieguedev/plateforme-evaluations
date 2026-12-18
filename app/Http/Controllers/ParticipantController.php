@@ -247,6 +247,63 @@ class ParticipantController extends Controller{
     }
 
     /**
+     * Signaler une violation anti-triche depuis le navigateur (AJAX)
+     */
+    public function reportViolation(Request $request, Quiz $quiz, Participation $participation)
+    {
+        // Vérifications
+        if ($participation->user_id !== Auth::id() || $participation->quiz_id !== $quiz->id) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        if ($participation->status !== 'in_progress') {
+            return response()->json(['status' => 'already_finished']);
+        }
+
+        // Incrémenter les violations
+        $newViolations = $participation->violations + 1;
+        $maxViolations = $quiz->max_violations ?? 3;
+
+        $participation->violations = $newViolations;
+
+        // Blocage si seuil atteint
+        if ($newViolations >= $maxViolations) {
+            $participation->cheating_detected = true;
+            $participation->blocked_at        = now();
+            $participation->status            = 'completed';
+            $participation->completed_at      = now();
+
+            // Appliquer 0 si configuré
+            if ($quiz->zero_on_cheat) {
+                $participation->score = 0;
+            } else {
+                // Calculer ce qui a été fait
+                $this->autoGrade($participation);
+            }
+
+            $participation->save();
+
+            return response()->json([
+                'blocked'     => true,
+                'violations'  => $newViolations,
+                'message'     => 'Votre évaluation a été bloquée pour triche. Résultat définitif enregistré.',
+                'redirect'    => route('participant.quizzes.result', [$quiz, $participation]),
+            ]);
+        }
+
+        $participation->save();
+
+        $remaining = $maxViolations - $newViolations;
+
+        return response()->json([
+            'blocked'    => false,
+            'violations' => $newViolations,
+            'remaining'  => $remaining,
+            'message'    => "Avertissement {$newViolations}/{$maxViolations} : vous avez quitté l'écran de l'évaluation. Encore {$remaining} violation(s) avant blocage automatique.",
+        ]);
+    }
+
+    /**
      * Terminer le quiz
      */
     public function finish(Request $request, Quiz $quiz, Participation $participation)
@@ -267,15 +324,18 @@ class ParticipantController extends Controller{
 
         // Mettre à jour la participation
         $participation->update([
-            'status' => 'completed',
-            'completed_at' => Carbon::now()
+            'status'       => 'completed',
+            'completed_at' => Carbon::now(),
         ]);
 
         // Correction automatique pour les QCM
         $this->autoGrade($participation);
 
+        // Si auto_grade activé : rediriger directement vers les résultats
         return redirect()->route('participant.quizzes.result', [$quiz, $participation])
-            ->with('success', 'Quiz terminé avec succès !');
+            ->with('success', $quiz->auto_grade
+                ? 'Évaluation terminée. Votre note est disponible.'
+                : 'Évaluation terminée. Votre copie a été transmise pour correction.');
     }
 
     /**

@@ -36,16 +36,24 @@ class QuizController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title'       => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'duration'    => 'required|integer|min:1',
-            'visibility'  => 'required|in:draft,public,private',
-            'starts_at'   => 'nullable|date',
-            'ends_at'     => 'nullable|date|after_or_equal:starts_at',
+            'title'           => 'required|string|max:255',
+            'description'     => 'nullable|string',
+            'duration'        => 'required|integer|min:1',
+            'visibility'      => 'required|in:draft,public,private',
+            'starts_at'       => 'nullable|date',
+            'ends_at'         => 'nullable|date|after_or_equal:starts_at',
+            'auto_grade'      => 'boolean',
+            'exam_mode'       => 'boolean',
+            'zero_on_cheat'   => 'boolean',
+            'max_violations'  => 'integer|min:1|max:10',
         ]);
 
-        $validated['user_id']      = auth()->id();
-        $validated['is_published'] = $validated['visibility'] !== 'draft';
+        $validated['user_id']         = auth()->id();
+        $validated['is_published']    = $validated['visibility'] !== 'draft';
+        $validated['auto_grade']      = $request->boolean('auto_grade');
+        $validated['exam_mode']       = $request->boolean('exam_mode');
+        $validated['zero_on_cheat']   = $request->boolean('zero_on_cheat');
+        $validated['max_violations']  = $validated['max_violations'] ?? 3;
 
         Quiz::create($validated);
 
@@ -77,15 +85,23 @@ class QuizController extends Controller
     public function update(Request $request, Quiz $quiz)
     {
         $validated = $request->validate([
-            'title'       => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'duration'    => 'required|integer|min:1',
-            'visibility'  => 'required|in:draft,public,private',
-            'starts_at'   => 'nullable|date',
-            'ends_at'     => 'nullable|date|after_or_equal:starts_at',
+            'title'          => 'required|string|max:255',
+            'description'    => 'nullable|string',
+            'duration'       => 'required|integer|min:1',
+            'visibility'     => 'required|in:draft,public,private',
+            'starts_at'      => 'nullable|date',
+            'ends_at'        => 'nullable|date|after_or_equal:starts_at',
+            'auto_grade'     => 'boolean',
+            'exam_mode'      => 'boolean',
+            'zero_on_cheat'  => 'boolean',
+            'max_violations' => 'integer|min:1|max:10',
         ]);
 
-        $validated['is_published'] = $validated['visibility'] !== 'draft';
+        $validated['is_published']   = $validated['visibility'] !== 'draft';
+        $validated['auto_grade']     = $request->boolean('auto_grade');
+        $validated['exam_mode']      = $request->boolean('exam_mode');
+        $validated['zero_on_cheat']  = $request->boolean('zero_on_cheat');
+        $validated['max_violations'] = $validated['max_violations'] ?? 3;
 
         $quiz->update($validated);
 

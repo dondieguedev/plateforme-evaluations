@@ -19,13 +19,20 @@ class Quiz extends Model
         'starts_at',
         'ends_at',
         'is_locked',
+        'auto_grade',
+        'zero_on_cheat',
+        'exam_mode',
+        'max_violations',
     ];
 
     protected $casts = [
-        'is_published' => 'boolean',
-        'is_locked'    => 'boolean',
-        'starts_at'    => 'datetime',
-        'ends_at'      => 'datetime',
+        'is_published'  => 'boolean',
+        'is_locked'     => 'boolean',
+        'auto_grade'    => 'boolean',
+        'zero_on_cheat' => 'boolean',
+        'exam_mode'     => 'boolean',
+        'starts_at'     => 'datetime',
+        'ends_at'       => 'datetime',
     ];
 
     public function user()

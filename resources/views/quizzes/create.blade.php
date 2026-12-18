@@ -173,6 +173,72 @@
                             </div>
                         </div>
 
+                        <!-- Options d'évaluation -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-sliders me-1"></i>Options de l'évaluation
+                            </label>
+
+                            <div class="d-flex flex-column gap-3 mt-2">
+                                <div class="d-flex align-items-start gap-3 p-3 border rounded">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="checkbox" name="auto_grade" id="auto_grade" value="1"
+                                           {{ old('auto_grade') ? 'checked' : '' }}>
+                                    <label for="auto_grade" class="mb-0" style="cursor:pointer;">
+                                        <div class="fw-semibold">
+                                            <i class="bi bi-check2-circle me-2" style="color:var(--brand);"></i>Correction et note automatiques
+                                        </div>
+                                        <div class="text-muted small">
+                                            Les QCM sont corrigés automatiquement et l'apprenant voit sa note immédiatement apres soumission.
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-3 p-3 border rounded">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="checkbox" name="exam_mode" id="exam_mode" value="1"
+                                           {{ old('exam_mode') ? 'checked' : '' }}>
+                                    <label for="exam_mode" class="mb-0" style="cursor:pointer;">
+                                        <div class="fw-semibold">
+                                            <i class="bi bi-camera-video me-2" style="color:var(--brand);"></i>Mode examen - surveillance stricte
+                                        </div>
+                                        <div class="text-muted small">
+                                            Plein écran obligatoire, detection de quitter l'écran, blocage automatique apres violations répétées.
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-3 p-3 border rounded" id="zero_on_cheat_row">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="checkbox" name="zero_on_cheat" id="zero_on_cheat" value="1"
+                                           {{ old('zero_on_cheat') ? 'checked' : '' }}>
+                                    <label for="zero_on_cheat" class="mb-0" style="cursor:pointer;">
+                                        <div class="fw-semibold">
+                                            <i class="bi bi-x-circle me-2 text-muted"></i>Note 0 en cas de triche detectée
+                                        </div>
+                                        <div class="text-muted small">
+                                            Si le seuil de violations est atteint, la note finale est automatiquement mise à 0.
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div class="p-3 border rounded">
+                                    <label for="max_violations" class="form-label fw-semibold small mb-2">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>Nombre de violations tolérées avant blocage
+                                    </label>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <input type="range" name="max_violations" id="max_violations"
+                                               class="form-range flex-grow-1"
+                                               min="1" max="10" value="{{ old('max_violations', 3) }}"
+                                               oninput="document.getElementById('violations_val').textContent = this.value">
+                                        <span id="violations_val" class="badge fw-bold"
+                                              style="background:var(--brand);min-width:40px;font-size:.9rem;">{{ old('max_violations', 3) }}</span>
+                                    </div>
+                                    <div class="form-text">0 violation = tolérance zéro (bloque dès le premier écart)</div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Boutons -->
                         <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
                             <a href="{{ route('quizzes.index') }}" class="btn btn-outline-secondary">
