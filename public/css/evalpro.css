@@ -1,0 +1,459 @@
+/* ==========================================================================
+   EvalPro — Charte monochrome institutionnelle
+   Couleur de marque unique : #326B65 (RGB 50,107,101 / HSL 174°,36%,31%)
+   Neutres autorisés : #FFFFFF, #F8FAFA, #F3F5F5, #E2E8E8, #4A5554, #18201F
+   Toute autre teinte chromatique est interdite.
+   ========================================================================== */
+
+:root {
+    /* Marque */
+    --brand: #326B65;
+    --brand-rgb: 50, 107, 101;
+    --brand-dark: #28544F;
+    --brand-darker: #1E3230;      /* marque très assombrie (footer) */
+    --brand-tint: #E8F0EF;        /* marque mélangée à blanc */
+    --brand-tint-strong: #D3E2E0;
+
+    /* Neutres */
+    --neutral-white: #FFFFFF;
+    --neutral-surface: #F8FAFA;
+    --neutral-surface-alt: #F3F5F5;
+    --neutral-border: #E2E8E8;
+    --neutral-text: #18201F;
+    --neutral-text-soft: #4A5554;
+
+    --bs-primary: #326B65;
+    --bs-primary-rgb: 50, 107, 101;
+    --bs-body-color: #18201F;
+}
+
+body {
+    background-color: var(--neutral-surface);
+    color: var(--neutral-text);
+}
+
+/* ---------- Utilitaires de marque ---------- */
+.text-brand { color: var(--brand) !important; }
+.bg-brand { background-color: var(--brand) !important; }
+.bg-brand-tint { background-color: var(--brand-tint) !important; }
+.border-brand { border-color: var(--brand) !important; }
+.bg-brand-darker { background-color: var(--brand-darker) !important; }
+
+/* Ancien dégradé neutralisé en aplat institutionnel */
+.bg-primary-gradient { background: var(--brand) !important; }
+.text-gradient {
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: var(--brand) !important;
+}
+
+/* ---------- Boutons Bootstrap ---------- */
+.btn-primary {
+    --bs-btn-bg: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-bg: var(--brand-dark);
+    --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--brand-dark);
+    --bs-btn-active-border-color: var(--brand-dark);
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-bg: var(--brand);
+    --bs-btn-disabled-border-color: var(--brand);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-focus-shadow-rgb: var(--brand-rgb);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand);
+    --bs-btn-hover-border-color: var(--brand);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--brand);
+    --bs-btn-active-border-color: var(--brand);
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: var(--brand);
+    --bs-btn-disabled-border-color: var(--brand);
+    --bs-btn-focus-shadow-rgb: var(--brand-rgb);
+}
+
+/* Les variantes success/danger/info/warning deviennent des déclinaisons
+   monochromes de la marque ou des neutres : jamais une nouvelle teinte. */
+.btn-success {
+    --bs-btn-bg: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-bg: var(--brand-dark);
+    --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--brand-dark);
+    --bs-btn-active-border-color: var(--brand-dark);
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-bg: var(--brand);
+    --bs-btn-disabled-border-color: var(--brand);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-focus-shadow-rgb: var(--brand-rgb);
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand);
+    --bs-btn-hover-border-color: var(--brand);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--brand);
+    --bs-btn-active-border-color: var(--brand);
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: var(--brand);
+    --bs-btn-disabled-border-color: var(--brand);
+    --bs-btn-focus-shadow-rgb: var(--brand-rgb);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--neutral-text);
+    --bs-btn-border-color: var(--neutral-text);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-bg: #000;
+    --bs-btn-hover-border-color: #000;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: #000;
+    --bs-btn-active-border-color: #000;
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-bg: var(--neutral-text);
+    --bs-btn-disabled-border-color: var(--neutral-text);
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-focus-shadow-rgb: 24, 32, 31;
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--neutral-text);
+    --bs-btn-border-color: var(--neutral-text);
+    --bs-btn-hover-bg: var(--neutral-text);
+    --bs-btn-hover-border-color: var(--neutral-text);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--neutral-text);
+    --bs-btn-active-border-color: var(--neutral-text);
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: var(--neutral-text);
+    --bs-btn-disabled-border-color: var(--neutral-text);
+    --bs-btn-focus-shadow-rgb: 24, 32, 31;
+}
+
+.btn-info, .btn-outline-info {
+    --bs-btn-color: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand);
+    --bs-btn-hover-border-color: var(--brand);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--brand);
+    --bs-btn-active-border-color: var(--brand);
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: var(--brand);
+    --bs-btn-disabled-border-color: var(--brand);
+    --bs-btn-focus-shadow-rgb: var(--brand-rgb);
+}
+.btn-info {
+    --bs-btn-bg: var(--brand);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-bg: var(--brand-dark);
+    --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-active-bg: var(--brand-dark);
+    --bs-btn-active-border-color: var(--brand-dark);
+    --bs-btn-disabled-bg: var(--brand);
+    --bs-btn-disabled-border-color: var(--brand);
+}
+
+.btn-warning, .btn-outline-warning {
+    --bs-btn-color: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand);
+    --bs-btn-hover-border-color: var(--brand);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--brand);
+    --bs-btn-active-border-color: var(--brand);
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: var(--brand);
+    --bs-btn-disabled-border-color: var(--brand);
+    --bs-btn-focus-shadow-rgb: var(--brand-rgb);
+}
+
+.btn-secondary, .btn-outline-secondary {
+    --bs-btn-color: var(--neutral-text-soft);
+    --bs-btn-border-color: var(--neutral-border);
+    --bs-btn-hover-color: var(--neutral-text);
+    --bs-btn-hover-bg: var(--neutral-surface-alt);
+    --bs-btn-hover-border-color: var(--neutral-border);
+    --bs-btn-focus-shadow-rgb: 74, 85, 84;
+}
+
+/* ---------- Badges ---------- */
+.bg-primary, .bg-success, .bg-info, .bg-purple { background-color: var(--brand) !important; }
+.bg-warning { background-color: var(--neutral-text-soft) !important; }
+.bg-danger { background-color: var(--neutral-text) !important; }
+.bg-secondary { background-color: var(--neutral-text-soft) !important; }
+.badge { color: #fff; }
+
+/* ---------- Textes utilitaires ---------- */
+.text-primary, .text-success, .text-info, .text-warning, .text-purple {
+    color: var(--brand) !important;
+}
+.text-danger { color: var(--neutral-text) !important; }
+.text-secondary, .text-muted { color: var(--neutral-text-soft) !important; }
+.text-dark { color: var(--neutral-text) !important; }
+a { color: var(--brand); }
+a:hover { color: var(--brand-dark); }
+
+/* ---------- Bordures ---------- */
+.border-primary, .border-success, .border-info, .border-purple {
+    border-color: var(--brand) !important;
+}
+.border-warning { border-color: var(--neutral-text-soft) !important; }
+.border-danger { border-color: var(--neutral-text) !important; }
+.border { border-color: var(--neutral-border) !important; }
+.card, .modal-content, .accordion-item { border-color: var(--neutral-border) !important; }
+
+/* ---------- Surfaces ---------- */
+.bg-light { background-color: var(--neutral-surface-alt) !important; }
+.bg-white { background-color: #fff !important; }
+
+/* ---------- Alertes monochromes ---------- */
+.alert-primary, .alert-success, .alert-info {
+    background-color: var(--brand-tint) !important;
+    border-color: var(--brand-tint-strong) !important;
+    color: var(--brand-dark) !important;
+}
+.alert-warning {
+    background-color: var(--neutral-surface-alt) !important;
+    border-color: var(--neutral-border) !important;
+    color: var(--neutral-text) !important;
+}
+.alert-danger {
+    background-color: var(--neutral-surface-alt) !important;
+    border-color: var(--neutral-text) !important;
+    color: var(--neutral-text) !important;
+}
+
+/* ---------- Formulaires ---------- */
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: var(--brand) !important;
+    box-shadow: 0 0 0 0.25rem rgba(var(--brand-rgb), 0.2) !important;
+}
+.form-check-input:checked {
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+}
+.form-check-input:focus {
+    border-color: var(--brand) !important;
+}
+.form-control.is-invalid, .was-validated .form-control:invalid {
+    border-color: var(--neutral-text) !important;
+}
+.invalid-feedback, .text-danger.small { color: var(--neutral-text) !important; }
+.form-floating > label { color: var(--neutral-text-soft); }
+.input-group-text {
+    border-color: var(--neutral-border);
+    background-color: var(--neutral-surface-alt);
+    color: var(--neutral-text-soft);
+}
+
+/* ---------- Navigation / pills ---------- */
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+    background-color: var(--brand) !important;
+    color: #fff !important;
+}
+.nav-pills .nav-link { color: var(--neutral-text-soft); }
+.nav-pills .nav-link:hover { color: var(--brand); }
+.nav-link.active, .navbar .nav-link.active { color: var(--brand) !important; }
+.navbar-brand { color: var(--neutral-text); }
+.dropdown-item.active, .dropdown-item:active { background-color: var(--brand) !important; }
+.list-group-item-action:hover { background-color: var(--neutral-surface-alt) !important; }
+.list-group-item.active { background-color: var(--brand) !important; border-color: var(--brand) !important; }
+
+/* ---------- Tableaux ---------- */
+.table { --bs-table-color: var(--neutral-text); }
+.table > :not(caption) > * > * { border-color: var(--neutral-border); }
+.table-light, thead.table-light, .table > thead.table-light > tr > th {
+    background-color: var(--neutral-surface-alt) !important;
+    color: var(--neutral-text) !important;
+    --bs-table-bg: var(--neutral-surface-alt);
+    --bs-table-color: var(--neutral-text);
+}
+.table-hover > tbody > tr:hover > * { background-color: var(--brand-tint) !important; }
+
+/* ---------- Progression / pagination / accordéon ---------- */
+.progress-bar { background-color: var(--brand) !important; }
+.pagination .page-link {
+    color: var(--brand);
+    border-color: var(--neutral-border);
+}
+.pagination .page-item.active .page-link {
+    background-color: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: #fff !important;
+}
+.pagination .page-item.disabled .page-link { color: var(--neutral-text-soft); }
+.pagination .page-link:focus { box-shadow: 0 0 0 0.25rem rgba(var(--brand-rgb), 0.2); }
+
+.accordion-button {
+    background-color: var(--neutral-surface-alt) !important;
+    color: var(--neutral-text) !important;
+}
+.accordion-button:not(.collapsed) {
+    background-color: var(--brand-tint) !important;
+    color: var(--brand-dark) !important;
+    box-shadow: inset 0 -1px 0 var(--brand-tint-strong);
+}
+.accordion-button:focus { box-shadow: 0 0 0 0.25rem rgba(var(--brand-rgb), 0.2); }
+
+/* Résultats de correction : déclinaisons monochromes uniquement */
+.list-group-item-success {
+    background-color: var(--brand-tint) !important;
+    border-color: var(--brand-tint-strong) !important;
+}
+.list-group-item-info {
+    background-color: var(--neutral-surface-alt) !important;
+    border-color: var(--neutral-border) !important;
+}
+.list-group-item-danger {
+    background-color: var(--neutral-surface-alt) !important;
+    border-color: var(--neutral-text-soft) !important;
+}
+.bg-success-light { background-color: rgba(var(--brand-rgb), 0.1) !important; }
+
+/* ---------- Composants maison (monochromes) ---------- */
+.brand-logo-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+}
+.brand-logo-lockup img { display: block; }
+.brand-name {
+    font-weight: 700;
+    color: var(--brand);
+    line-height: 1.1;
+}
+.brand-subtitle {
+    font-size: 0.7rem;
+    color: var(--neutral-text-soft);
+    letter-spacing: 0.02em;
+}
+
+.btn-brand-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    background-color: var(--brand);
+    color: #fff;
+    border: 1px solid var(--brand);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-brand-cta:hover, .btn-brand-cta:focus {
+    background-color: var(--brand-dark);
+    border-color: var(--brand-dark);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(var(--brand-rgb), 0.35);
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #fff;
+    color: var(--brand);
+    border: 1px solid var(--brand-tint-strong);
+    padding: 0.5rem 1.25rem;
+    border-radius: 50px;
+    font-weight: 500;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.hero-section {
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(180deg, var(--neutral-surface) 0%, var(--neutral-surface-alt) 100%);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--brand);
+    margin-bottom: 0.5rem;
+}
+
+.feature-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--brand);
+    border-radius: 16px;
+    color: #fff;
+    font-size: 24px;
+    margin-bottom: 1rem;
+}
+
+.card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+.brand-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--brand);
+    color: #fff;
+    font-weight: 500;
+}
+
+.site-footer {
+    background-color: var(--brand-darker);
+    color: #fff;
+}
+.site-footer a { color: rgba(255, 255, 255, 0.85); text-decoration: none; }
+.site-footer a:hover { color: #fff; }
+.site-footer .footer-heading { color: #fff; font-weight: 600; }
+.site-footer .footer-text { color: rgba(255, 255, 255, 0.75); }
+
+/* Focus global accessible */
+a:focus-visible, button:focus-visible, .btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+/* ---------- Toasts Bootstrap (text-bg-*) : déclinaisons monochromes ---------- */
+.text-bg-primary, .text-bg-success, .text-bg-info {
+    background-color: var(--brand) !important;
+    color: #fff !important;
+}
+.text-bg-warning {
+    background-color: var(--neutral-text-soft) !important;
+    color: #fff !important;
+}
+.text-bg-danger {
+    background-color: var(--neutral-text) !important;
+    color: #fff !important;
+}
+.toast { --bs-toast-border-color: var(--neutral-border); }
+
+/* Opacités Bootstrap appliquées à la marque (aucune nouvelle teinte) */
+.bg-primary.bg-opacity-10, .bg-success.bg-opacity-10, .bg-info.bg-opacity-10 {
+    background-color: rgba(var(--brand-rgb), 0.1) !important;
+}
+.bg-primary.bg-opacity-25, .bg-success.bg-opacity-25 {
+    background-color: rgba(var(--brand-rgb), 0.25) !important;
+}

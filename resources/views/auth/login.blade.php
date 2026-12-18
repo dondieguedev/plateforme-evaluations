@@ -4,271 +4,260 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Connexion - EvalPro</title>
-    
+
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
-    
+
+    <!-- Favicon institutionnel -->
+    <link rel="icon" type="image/png" href="/evalpro.png">
+
+    <!-- Charte monochrome institutionnelle EvalPro -->
+    <link href="/css/evalpro.css" rel="stylesheet">
+
     <style>
-        :root {
-            --primary: #4361ee;
-            --primary-dark: #3a56d4;
-            --light: #f8f9fa;
-            --dark: #212529;
-        }
-        
         body {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            background-color: var(--neutral-surface);
             min-height: 100vh;
             display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        /* Barre de navigation de retour */
+        .login-topbar {
+            background-color: #fff;
+            border-bottom: 1px solid var(--neutral-border);
+            padding: 0.75rem 1.5rem;
+            display: flex;
             align-items: center;
-            padding: 1rem;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
-        
+
+        .login-topbar .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--neutral-text-soft);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.4rem;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .login-topbar .back-link:hover {
+            background-color: var(--brand-tint);
+            color: var(--brand);
+        }
+
+        /* Zone centrale */
+        .login-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
         .login-card {
-            max-width: 400px;
-            margin: 0 auto;
-            border: none;
+            width: 100%;
+            max-width: 460px;
+            background: #fff;
+            border: 1px solid var(--neutral-border);
             border-radius: 1rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+            overflow: hidden;
         }
-        
+
+        /* Header avec grand logo lisible */
         .login-header {
             text-align: center;
-            padding: 2rem 2rem 1rem;
-            border-bottom: 1px solid #e9ecef;
+            padding: 2.5rem 2rem 1.75rem;
+            border-bottom: 1px solid var(--neutral-border);
+            background-color: var(--neutral-surface-alt);
         }
-        
-        .logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
+
+        .login-logo-img {
+            width: 96px;
+            height: 96px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 1rem;
+            /* Fond blanc arrondi pour améliorer la lisibilité du logo */
+            background: #fff;
+            border-radius: 20px;
+            padding: 10px;
+            box-shadow: 0 2px 12px rgba(50, 107, 101, 0.15);
         }
-        
-        .logo-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, var(--primary), #7209b7);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.5rem;
-        }
-        
-        .logo-text {
-            font-size: 1.5rem;
+
+        .login-brand-name {
+            font-size: 1.75rem;
             font-weight: 700;
-            background: linear-gradient(to right, var(--primary), #7209b7);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--brand);
+            line-height: 1.1;
+            margin-bottom: 0.2rem;
         }
-        
-        .form-control:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+
+        .login-brand-sub {
+            font-size: 0.8rem;
+            color: var(--neutral-text-soft);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
         }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary), #7209b7);
-            border: none;
-            padding: 0.75rem;
-            font-weight: 500;
-        }
-        
-        .btn-primary:hover {
-            background: linear-gradient(135deg, var(--primary-dark), #6506a1);
-            transform: translateY(-1px);
-            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
-        }
-        
+
         .login-footer {
             text-align: center;
-            padding: 1.5rem;
-            border-top: 1px solid #e9ecef;
-            color: #6c757d;
+            padding: 1.25rem 2rem 1.5rem;
+            color: var(--neutral-text-soft);
+            font-size: 0.82rem;
+            border-top: 1px solid var(--neutral-border);
         }
-        
-        .login-footer a {
-            color: var(--primary);
-            text-decoration: none;
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--neutral-text-soft);
+            font-size: 0.8rem;
+            margin: 1.25rem 0;
         }
-        
-        .login-footer a:hover {
-            text-decoration: underline;
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--neutral-border);
         }
-        
-        .alert {
-            border: none;
-            border-radius: 0.5rem;
+
+        .security-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 0.75rem;
+            color: var(--neutral-text-soft);
+            font-size: 0.78rem;
         }
-        
-        .form-check-input:checked {
-            background-color: var(--primary);
-            border-color: var(--primary);
-        }
-        
-        .form-check-input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-6">
-                <div class="card login-card">
-                    <!-- En-tête -->
-                    <div class="login-header">
-                        <div class="logo">
-                            <div class="logo-icon">
-                                <i class="bi bi-clipboard-check"></i>
-                            </div>
-                            <div class="logo-text">EvalPro</div>
-                        </div>
-                        <h2 class="h4 mb-0">Connexion à votre compte</h2>
-                    </div>
 
-                    <!-- Messages -->
-                    @if(session('status'))
-                        <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
-                            <i class="bi bi-check-circle me-2"></i>
-                            {{ session('status') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    @endif
+    <!-- Barre de navigation supérieure -->
+    <nav class="login-topbar">
+        <!-- Retour à l'accueil -->
+        <a href="{{ url('/') }}" class="back-link">
+            <i class="bi bi-chevron-left"></i>
+            Retour à l'accueil
+        </a>
 
-                    <!-- Formulaire -->
-                    <form method="POST" action="{{ route('login') }}">
-                        @csrf
-                        
-                        <div class="card-body p-4">
-                            <!-- Email -->
-                            <div class="mb-4">
-                                <label for="email" class="form-label fw-medium">
-                                    <i class="bi bi-envelope me-1"></i>Adresse email
-                                </label>
-                                <input type="email" 
-                                       name="email" 
-                                       id="email" 
-                                       class="form-control @error('email') is-invalid @enderror"
-                                       value="{{ old('email') }}" 
-                                       required 
-                                       autofocus
-                                       placeholder="votre@email.com">
-                                @error('email')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+        <!-- Logo compact en haut à droite -->
+        <span style="display:inline-flex; align-items:center; gap:0.5rem; color:var(--brand); font-weight:600; font-size:0.95rem;">
+            <img src="/evalpro.png" alt="" height="28" width="28" style="object-fit:contain; background:#fff; border-radius:6px; padding:2px;">
+            EvalPro
+        </span>
+    </nav>
 
-                            <!-- Mot de passe -->
-                            <div class="mb-4">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <label for="password" class="form-label fw-medium">
-                                        <i class="bi bi-lock me-1"></i>Mot de passe
-                                    </label>
-                                    @if (Route::has('password.request'))
-                                        <a href="{{ route('password.request') }}" class="small text-decoration-none">
-                                            Mot de passe oublié ?
-                                        </a>
-                                    @endif
-                                </div>
-                                <input type="password" 
-                                       name="password" 
-                                       id="password" 
-                                       class="form-control @error('password') is-invalid @enderror"
-                                       required
-                                       placeholder="Votre mot de passe">
-                                @error('password')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+    <!-- Contenu centré -->
+    <div class="login-wrapper">
+        <div class="login-card">
 
-                            <!-- Se souvenir de moi -->
-                            <div class="mb-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" 
-                                           type="checkbox" 
-                                           name="remember" 
-                                           id="remember">
-                                    <label class="form-check-label" for="remember">
-                                        Se souvenir de moi
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- Bouton de connexion -->
-                            <div class="d-grid gap-2">
-                                <button type="submit" class="btn btn-primary btn-lg">
-                                    <i class="bi bi-box-arrow-in-right me-2"></i>
-                                    Se connecter
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-
-                    <!-- Pied de page -->
-                    <div class="login-footer">
-                        <p class="mb-0">
-                            Pas encore de compte ? 
-                            <a href="{{ route('register') }}" class="fw-medium">S'inscrire</a>
-                        </p>
-                        <p class="mt-2 small">
-                            En vous connectant, vous acceptez nos conditions d'utilisation.
-                        </p>
-                    </div>
-                </div>
+            <!-- En-tête : grand logo lisible -->
+            <div class="login-header">
+                <img src="/evalpro.png"
+                     alt="Logo EvalPro — Plateforme d'évaluation"
+                     class="login-logo-img">
+                <div class="login-brand-name">EvalPro</div>
+                <div class="login-brand-sub">Plateforme d'évaluation</div>
+                <p class="mt-3 mb-0 text-muted" style="font-size:0.95rem;">
+                    Connectez-vous pour accéder à la plateforme
+                </p>
             </div>
+
+            <!-- Corps -->
+            <div class="card-body p-4">
+
+                {{-- Erreur OAuth --}}
+                @if ($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        {{ $errors->first() }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
+
+                {{-- Message de session --}}
+                @if (session('status'))
+                    <div class="alert alert-primary alert-dismissible fade show mb-4" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>
+                        {{ session('status') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
+
+                <div class="divider">Connexion sécurisée via Google</div>
+
+                <!-- Bouton principal -->
+                <a href="{{ route('google.redirect') }}" class="btn-brand-cta w-100" id="google-btn">
+                    <i class="bi bi-box-arrow-in-right fs-5"></i>
+                    <span>Continuer avec Google</span>
+                </a>
+
+                <!-- Lien retour discret sous le bouton -->
+                <div class="text-center mt-3">
+                    <a href="{{ url('/') }}" class="text-decoration-none" style="font-size:0.85rem; color:var(--neutral-text-soft);">
+                        <i class="bi bi-house me-1"></i>Revenir à la page d'accueil
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Pied de page -->
+            <div class="login-footer">
+                <div class="security-badges">
+                    <span class="security-badge">
+                        <i class="bi bi-shield-check text-brand"></i>
+                        Connexion sécurisée
+                    </span>
+                    <span class="security-badge">
+                        <i class="bi bi-lock text-brand"></i>
+                        OAuth 2.0
+                    </span>
+                    <span class="security-badge">
+                        <i class="bi bi-google text-brand"></i>
+                        Google
+                    </span>
+                </div>
+                <p class="mt-2 mb-0">
+                    En vous connectant, vous acceptez nos
+                    <a href="#" class="text-decoration-none" style="color:var(--brand);">conditions d'utilisation</a>.
+                </p>
+            </div>
+
         </div>
     </div>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <script>
-        // Animation de chargement
-        document.querySelector('form').addEventListener('submit', function(e) {
-            const submitBtn = this.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-            
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `
-                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                Connexion en cours...
-            `;
-            
-            setTimeout(() => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalText;
-            }, 5000);
-        });
 
-        // Afficher/masquer le mot de passe
-        document.addEventListener('DOMContentLoaded', function() {
-            const passwordInput = document.getElementById('password');
-            const togglePassword = document.createElement('button');
-            
-            togglePassword.type = 'button';
-            togglePassword.className = 'btn btn-outline-secondary position-absolute end-0 top-50 translate-middle-y me-3';
-            togglePassword.style.cssText = 'border: none; background: none; z-index: 5;';
-            togglePassword.innerHTML = '<i class="bi bi-eye"></i>';
-            
-            // Ajouter le bouton après le champ de mot de passe
-            const passwordContainer = passwordInput.parentNode;
-            passwordContainer.style.position = 'relative';
-            passwordContainer.appendChild(togglePassword);
-            
-            togglePassword.addEventListener('click', function() {
-                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-                passwordInput.setAttribute('type', type);
-                this.innerHTML = type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
-            });
+    <script>
+        document.getElementById('google-btn').addEventListener('click', function () {
+            this.innerHTML = `
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                <span>Redirection vers Google...</span>
+            `;
+            this.style.pointerEvents = 'none';
         });
     </script>
 </body>

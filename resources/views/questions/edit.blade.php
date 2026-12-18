@@ -44,23 +44,23 @@
                             </label>
                             <div class="row g-3">
                                 @foreach([
-                                    'multiple_choice' => ['label' => 'QCM (1 réponse)', 'icon' => 'bi-1-circle', 'color' => 'primary'],
-                                    'multiple_answer' => ['label' => 'Réponses multiples', 'icon' => 'bi-check2-all', 'color' => 'purple'],
-                                    'text' => ['label' => 'Réponse texte', 'icon' => 'bi-textarea-t', 'color' => 'success'],
-                                    'file' => ['label' => 'Fichier', 'icon' => 'bi-file-earmark-arrow-up', 'color' => 'warning']
+                                    'multiple_choice' => ['label' => 'QCM (1 réponse)', 'icon' => 'bi-1-circle'],
+                                    'multiple_answer' => ['label' => 'Réponses multiples', 'icon' => 'bi-check2-all'],
+                                    'text' => ['label' => 'Réponse texte', 'icon' => 'bi-textarea-t'],
+                                    'file' => ['label' => 'Fichier', 'icon' => 'bi-file-earmark-arrow-up']
                                 ] as $value => $info)
                                     <div class="col-md-3 col-6">
                                         <div class="form-check card-select">
-                                            <input class="form-check-input" 
-                                                   type="radio" 
-                                                   name="type" 
-                                                   id="type_{{ $value }}" 
+                                            <input class="form-check-input"
+                                                   type="radio"
+                                                   name="type"
+                                                   id="type_{{ $value }}"
                                                    value="{{ $value }}"
                                                    {{ old('type', $question->type) == $value ? 'checked' : '' }}>
                                             <label class="form-check-label w-100" for="type_{{ $value }}">
                                                 <div class="card border h-100 text-center p-3 hover-shadow">
                                                     <div class="mb-2">
-                                                        <i class="bi {{ $info['icon'] }} fs-3 text-{{ $info['color'] }}"></i>
+                                                        <i class="bi {{ $info['icon'] }} fs-3 text-brand"></i>
                                                     </div>
                                                     <div class="fw-medium">{{ $info['label'] }}</div>
                                                 </div>
@@ -461,9 +461,9 @@
 }
 
 .card-select .form-check-input:checked + .form-check-label .card {
-    border-color: #0d6efd;
-    background-color: rgba(13, 110, 253, 0.05);
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    border-color: #326B65;
+    background-color: rgba(50, 107, 101, 0.05);
+    box-shadow: 0 0 0 0.25rem rgba(50, 107, 101, 0.25);
 }
 
 .hover-shadow:hover {

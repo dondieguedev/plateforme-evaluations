@@ -5,7 +5,7 @@
     
     // Variantes
     $variantClasses = [
-        'primary' => 'bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 focus:ring-primary-500 shadow-md hover:shadow-lg',
+        'primary' => 'bg-primary-500 text-white hover:bg-primary-700 focus:ring-primary-500 shadow-md hover:shadow-lg',
         'secondary' => 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 focus:ring-gray-500',
         'success' => 'bg-success-500 text-white hover:bg-success-600 focus:ring-success-500',
         'danger' => 'bg-danger-500 text-white hover:bg-danger-600 focus:ring-danger-500',

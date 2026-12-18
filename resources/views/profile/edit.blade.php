@@ -1,8 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
+        <div class="d-flex align-items-center justify-content-between">
+            <h2 class="h4 fw-bold mb-0">Mon Profil</h2>
+            <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Tableau de bord
+            </a>
+        </div>
     </x-slot>
 
     <div class="py-12">

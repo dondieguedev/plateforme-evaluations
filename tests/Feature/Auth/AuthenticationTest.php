@@ -17,29 +17,23 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
-    }
-
-    public function test_users_can_not_authenticate_with_invalid_password(): void
+    public function test_old_password_login_route_no_longer_exists(): void
     {
         $user = User::factory()->create();
 
         $this->post('/login', [
             'email' => $user->email,
-            'password' => 'wrong-password',
+            'password' => 'password',
         ]);
 
         $this->assertGuest();
+    }
+
+    public function test_old_register_route_no_longer_exists(): void
+    {
+        $response = $this->get('/register');
+
+        $response->assertStatus(404);
     }
 
     public function test_users_can_logout(): void

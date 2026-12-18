@@ -480,34 +480,35 @@
 
 @push('styles')
 <style>
+/* Charte monochrome institutionnelle EvalPro */
 .accordion-button {
-    background-color: #f8f9fa;
+    background-color: #F3F5F5;
     transition: all 0.3s ease;
 }
 
 .accordion-button:not(.collapsed) {
-    background-color: #e7f1ff;
-    color: #0c63e4;
-    box-shadow: inset 0 -1px 0 rgba(0,0,0,.125);
+    background-color: #E8F0EF;
+    color: #326B65;
+    box-shadow: inset 0 -1px 0 #D3E2E0;
 }
 
 .accordion-button:focus {
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    box-shadow: 0 0 0 0.25rem rgba(50, 107, 101, 0.25);
 }
 
 .list-group-item-success {
-    background-color: #d1e7dd;
-    border-color: #badbcc;
+    background-color: #E8F0EF;
+    border-color: #D3E2E0;
 }
 
 .list-group-item-info {
-    background-color: #cff4fc;
-    border-color: #b6effb;
+    background-color: #F3F5F5;
+    border-color: #E2E8E8;
 }
 
 .list-group-item-danger {
-    background-color: #f8d7da;
-    border-color: #f5c2c7;
+    background-color: #F3F5F5;
+    border-color: #4A5554;
 }
 </style>
 @endpush

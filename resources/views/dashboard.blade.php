@@ -93,11 +93,11 @@
                                     <ul class="list-unstyled mb-0">
                                         <li class="py-2 border-bottom">
                                             <strong>Marie Dubois</strong><br>
-                                            <small class="text-success">95% - Excellent</small>
+                                            <small class="text-brand">95% - Excellent</small>
                                         </li>
                                         <li class="py-2">
                                             <strong>Jean Martin</strong><br>
-                                            <small class="text-warning">68% - Satisfaisant</small>
+                                            <small class="text-muted">68% - Satisfaisant</small>
                                         </li>
                                     </ul>
                                 </div>

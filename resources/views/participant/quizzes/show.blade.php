@@ -61,14 +61,14 @@
                 </div>
                 
                 <div class="col-md-4">
-                    <div class="card bg-purple bg-opacity-10 border-purple border">
+                    <div class="card bg-brand bg-opacity-10 border-brand border">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
-                                <div class="bg-purple text-white rounded-circle p-3 me-3">
+                                <div class="bg-brand text-white rounded-circle p-3 me-3">
                                     <i class="bi bi-question-circle fs-4"></i>
                                 </div>
                                 <div>
-                                    <h6 class="text-purple mb-1">Questions</h6>
+                                    <h6 class="text-brand mb-1">Questions</h6>
                                     <h4 class="fw-bold">{{ $quiz->questions->count() }}</h4>
                                 </div>
                             </div>
@@ -77,14 +77,14 @@
                 </div>
                 
                 <div class="col-md-4">
-                    <div class="card {{ $participation ? 'bg-success bg-opacity-10 border-success' : 'bg-info bg-opacity-10 border-info' }} border">
+                    <div class="card {{ $participation ? 'bg-brand-tint border-brand' : 'bg-brand-tint border-brand' }} border">
                         <div class="card-body">
                             <div class="d-flex align-items-center">
-                                <div class="{{ $participation ? 'bg-success' : 'bg-info' }} text-white rounded-circle p-3 me-3">
+                                <div class="bg-brand text-white rounded-circle p-3 me-3">
                                     <i class="bi bi-{{ $participation ? 'check-circle' : 'play-circle' }} fs-4"></i>
                                 </div>
                                 <div>
-                                    <h6 class="{{ $participation ? 'text-success' : 'text-info' }} mb-1">Statut</h6>
+                                    <h6 class="text-brand mb-1">Statut</h6>
                                     <h4 class="fw-bold">
                                         @if($participation)
                                             @if($participation->status === 'completed' || $participation->status === 'graded')
@@ -162,17 +162,5 @@
     </div>
 </div>
 
-<style>
-.bg-purple {
-    background-color: #6f42c1 !important;
-}
-
-.text-purple {
-    color: #6f42c1 !important;
-}
-
-.border-purple {
-    border-color: #6f42c1 !important;
-}
-</style>
+</section>
 @endsection

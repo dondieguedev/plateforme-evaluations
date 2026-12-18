@@ -72,11 +72,11 @@
                                         <div class="flex-grow-1">
                                             <h6 class="fw-semibold mb-1">{{ $question->question_text }}</h6>
                                             <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
-                                                <span class="badge 
+                                                <span class="badge
                                                     @if($question->type === 'multiple_choice') bg-primary
-                                                    @elseif($question->type === 'multiple_answer') bg-purple
-                                                    @elseif($question->type === 'text') bg-success
-                                                    @else bg-warning @endif">
+                                                    @elseif($question->type === 'multiple_answer') bg-secondary
+                                                    @elseif($question->type === 'text') bg-secondary
+                                                    @else bg-secondary @endif">
                                                     @switch($question->type)
                                                         @case('multiple_choice') QCM (1 réponse) @break
                                                         @case('multiple_answer') Réponses multiples @break

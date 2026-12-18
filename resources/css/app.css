@@ -1,37 +1,24 @@
-/* resources/css/app.css */
+/* resources/css/app.css — Charte monochrome institutionnelle EvalPro */
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
-/* Styles personnalisés sans conflits */
+/* Couleur de marque unique + neutres autorisés */
 :root {
-    --primary-50: #eff6ff;
-    --primary-100: #dbeafe;
-    --primary-200: #bfdbfe;
-    --primary-300: #93c5fd;
-    --primary-400: #60a5fa;
-    --primary-500: #3b82f6;
-    --primary-600: #2563eb;
-    --primary-700: #1d4ed8;
-    --primary-800: #1e40af;
-    --primary-900: #1e3a8a;
-    
-    --gray-50: #f9fafb;
-    --gray-100: #f3f4f6;
-    --gray-200: #e5e7eb;
-    --gray-300: #d1d5db;
-    --gray-400: #9ca3af;
-    --gray-500: #6b7280;
-    --gray-600: #4b5563;
-    --gray-700: #374151;
-    --gray-800: #1f2937;
-    --gray-900: #111827;
-    
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --info: #3b82f6;
-    
+    --brand: #326B65;
+    --brand-rgb: 50, 107, 101;
+    --brand-dark: #28544F;
+    --brand-darker: #1E3230;
+    --brand-tint: #E8F0EF;
+    --brand-tint-strong: #D3E2E0;
+
+    --neutral-white: #FFFFFF;
+    --neutral-surface: #F8FAFA;
+    --neutral-surface-alt: #F3F5F5;
+    --neutral-border: #E2E8E8;
+    --neutral-text: #18201F;
+    --neutral-text-soft: #4A5554;
+
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -39,7 +26,7 @@
     --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
-/* Styles personnalisés pour éviter les conflits */
+/* Styles personnalisés monochromes */
 .evalpro-btn {
     display: inline-flex;
     align-items: center;
@@ -55,35 +42,35 @@
 }
 
 .evalpro-btn-primary {
-    background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
-    color: white;
+    background-color: var(--brand);
+    color: #FFFFFF;
     box-shadow: var(--shadow);
 }
 
 .evalpro-btn-primary:hover {
-    background: linear-gradient(135deg, var(--primary-700), var(--primary-800));
+    background-color: var(--brand-dark);
     transform: translateY(-1px);
     box-shadow: var(--shadow-md);
 }
 
 .evalpro-btn-outline {
     background-color: transparent;
-    color: var(--primary-600);
-    border-color: var(--primary-600);
+    color: var(--brand);
+    border-color: var(--brand);
 }
 
 .evalpro-btn-outline:hover {
-    background-color: var(--primary-50);
-    color: var(--primary-700);
-    border-color: var(--primary-700);
+    background-color: var(--brand-tint);
+    color: var(--brand-dark);
+    border-color: var(--brand-dark);
 }
 
 .evalpro-card {
-    background-color: white;
+    background-color: #FFFFFF;
     border-radius: 1rem;
     padding: 2rem;
     box-shadow: var(--shadow-md);
-    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), 
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
                 box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -96,7 +83,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--gray-600);
+    color: var(--neutral-text-soft);
     font-weight: 500;
     padding: 0.5rem 0;
     position: relative;
@@ -104,11 +91,11 @@
 }
 
 .evalpro-nav-link:hover {
-    color: var(--primary-600);
+    color: var(--brand);
 }
 
 .evalpro-nav-link-active {
-    color: var(--primary-600);
+    color: var(--brand);
 }
 
 .evalpro-nav-link-active::after {
@@ -118,7 +105,7 @@
     left: 0;
     right: 0;
     height: 2px;
-    background-color: var(--primary-600);
+    background-color: var(--brand);
     border-radius: 9999px;
 }
 
@@ -138,22 +125,22 @@
     animation: fadeIn 0.3s ease-out forwards;
 }
 
-/* Dark mode adjustments */
+/* Dark mode — déclinaisons neutres uniquement */
 .dark .evalpro-card {
-    background-color: var(--gray-800);
+    background-color: var(--neutral-text);
 }
 
 .dark .evalpro-btn-outline:hover {
-    background-color: var(--gray-700);
+    background-color: var(--neutral-text-soft);
 }
 
-/* Hero section specific */
+/* Hero section */
 .evalpro-hero-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
-    color: var(--primary-700);
+    background-color: var(--brand-tint);
+    color: var(--brand-dark);
     padding: 0.5rem 1rem;
     border-radius: 9999px;
     font-size: 0.875rem;
@@ -162,8 +149,8 @@
 }
 
 .dark .evalpro-hero-badge {
-    background: linear-gradient(135deg, var(--primary-900), var(--primary-800));
-    color: var(--primary-300);
+    background-color: var(--brand-darker);
+    color: var(--brand-tint);
 }
 
 .evalpro-hero-title {
@@ -171,6 +158,7 @@
     font-weight: 800;
     line-height: 1.2;
     margin-bottom: 1.5rem;
+    color: var(--neutral-text);
 }
 
 @media (min-width: 768px) {
@@ -192,53 +180,53 @@
 .evalpro-stat-number {
     font-size: 2.5rem;
     font-weight: 700;
-    color: var(--primary-600);
+    color: var(--brand);
     margin-bottom: 0.5rem;
 }
 
 .dark .evalpro-stat-number {
-    color: var(--primary-400);
+    color: var(--brand-tint-strong);
 }
 
 .evalpro-stat-label {
-    color: var(--gray-600);
+    color: var(--neutral-text-soft);
     font-size: 0.875rem;
 }
 
 .dark .evalpro-stat-label {
-    color: var(--gray-400);
+    color: var(--neutral-border);
 }
 
-/* Feature card specific */
+/* Feature card */
 .evalpro-feature-icon {
     width: 3.5rem;
     height: 3.5rem;
-    background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+    background-color: var(--brand);
     border-radius: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: #FFFFFF;
     margin-bottom: 1.5rem;
 }
 
-/* CTA section specific */
+/* CTA section — bloc institutionnel sobre */
 .evalpro-cta-section {
-    background: linear-gradient(to right, var(--primary-500), var(--primary-600));
-    color: white;
+    background-color: var(--brand);
+    color: #FFFFFF;
 }
 
 .dark .evalpro-cta-section {
-    background: linear-gradient(to right, var(--primary-700), var(--primary-800));
+    background-color: var(--brand-dark);
 }
 
-/* Footer specific */
+/* Footer */
 .evalpro-footer {
-    background-color: white;
-    border-top: 1px solid var(--gray-200);
+    background-color: #FFFFFF;
+    border-top: 1px solid var(--neutral-border);
 }
 
 .dark .evalpro-footer {
-    background-color: var(--gray-800);
-    border-top-color: var(--gray-700);
+    background-color: var(--neutral-text);
+    border-top-color: var(--brand-darker);
 }

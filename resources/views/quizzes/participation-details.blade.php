@@ -237,8 +237,9 @@
 </div>
 
 <style>
+/* Charte monochrome institutionnelle : déclinaisons neutres de la marque */
 .bg-success-light {
-    background-color: rgba(25, 135, 84, 0.1);
+    background-color: rgba(50, 107, 101, 0.1);
 }
 </style>
 

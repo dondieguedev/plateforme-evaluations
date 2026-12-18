@@ -24,8 +24,8 @@
                 <div class="d-flex align-items-center gap-3">
                     <!-- Timer -->
                     <div id="timer" class="d-flex align-items-center bg-light rounded-pill px-3 py-2 shadow-sm">
-                        <i class="bi bi-clock fs-5 text-danger me-2"></i>
-                        <span id="time-display" class="fs-4 fw-bold text-danger font-monospace">
+                        <i class="bi bi-clock fs-5 text-brand me-2"></i>
+                        <span id="time-display" class="fs-4 fw-bold text-brand font-monospace">
                             {{ gmdate('H:i:s', $remainingSeconds) }}
                         </span>
                     </div>
@@ -302,10 +302,9 @@
         if (timeDisplay) {
             timeDisplay.textContent = formatTime(remainingSeconds);
             
-            // Effet visuel pour le dernier minuteur
+                                            // Effet visuel pour le dernier minuteur
             if (remainingSeconds <= 300) { // 5 minutes
-                timeDisplay.classList.remove('text-danger');
-                timeDisplay.classList.add('text-danger');
+                timeDisplay.classList.add('text-brand');
                 
                 // Clignotement pour les 30 dernières secondes
                 if (remainingSeconds <= 30) {
@@ -611,12 +610,12 @@
 </script>
 
 <style>
-/* Styles améliorés */
+/* Styles — charte monochrome institutionnelle EvalPro */
 :root {
-    --primary-color: #0d6efd;
-    --success-color: #198754;
-    --danger-color: #dc3545;
-    --warning-color: #ffc107;
+    --primary-color: #326B65;
+    --success-color: #326B65;
+    --danger-color: #18201F;
+    --warning-color: #4A5554;
 }
 
 /* Header fixe */
@@ -624,23 +623,24 @@ header.navbar {
     min-height: 70px;
 }
 
-/* Timer amélioré */
+/* Timer sobre */
 #timer {
-    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
-    border: 2px solid #ff6b6b;
-    box-shadow: 0 2px 8px rgba(220, 53, 69, 0.1);
+    background: #FFFFFF;
+    border: 2px solid var(--primary-color);
+    box-shadow: 0 2px 8px rgba(var(--brand-rgb, 50, 107, 101), 0.1);
     transition: all 0.3s ease;
 }
 
 #timer:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.15);
+    box-shadow: 0 4px 12px rgba(var(--brand-rgb, 50, 107, 101), 0.15);
 }
 
 #time-display {
     font-family: 'Courier New', monospace;
     letter-spacing: 1px;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    color: var(--primary-color);
+    text-shadow: none;
 }
 
 /* Animation clignotante */
@@ -656,7 +656,7 @@ header.navbar {
 /* Questions */
 .question-container {
     border-radius: 12px;
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--neutral-border, #E2E8E8);
     transition: all 0.3s ease;
 }
 
@@ -666,18 +666,18 @@ header.navbar {
 
 .question-container:target {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.1);
+    box-shadow: 0 0 0 2px rgba(50, 107, 101, 0.1);
 }
 
 /* Options */
 .list-group-item {
-    border: 1px solid #dee2e6;
+    border: 1px solid var(--neutral-border, #E2E8E8);
     margin-bottom: -1px;
     transition: all 0.2s ease;
 }
 
 .list-group-item:hover {
-    background-color: #f8f9fa;
+    background-color: var(--neutral-surface-alt, #F3F5F5);
     transform: translateX(4px);
 }
 
@@ -689,7 +689,7 @@ header.navbar {
 /* Navigation */
 .question-nav {
     text-decoration: none;
-    color: #495057;
+    color: var(--neutral-text-soft, #4A5554);
     border: 2px solid transparent;
     border-radius: 8px;
     padding: 8px;
@@ -704,22 +704,22 @@ header.navbar {
 }
 
 .question-nav.answered {
-    background-color: rgba(25, 135, 84, 0.1);
-    border-color: var(--success-color);
+    background-color: rgba(50, 107, 101, 0.1);
+    border-color: var(--primary-color);
 }
 
 .status-indicator {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background-color: #dee2e6;
+    background-color: var(--neutral-border, #E2E8E8);
     margin: 4px auto 0;
     transition: all 0.3s ease;
 }
 
 .status-indicator.answered {
-    background-color: var(--success-color);
-    box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.2);
+    background-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(50, 107, 101, 0.2);
 }
 
 /* Boutons */
@@ -790,17 +790,17 @@ header.navbar {
 }
 
 ::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--neutral-surface-alt, #F3F5F5);
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
+    background: var(--neutral-border, #E2E8E8);
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #a1a1a1;
+    background: var(--neutral-text-soft, #4A5554);
 }
 
 /* Animation pour les sauvegardes */

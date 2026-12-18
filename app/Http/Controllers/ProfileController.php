@@ -39,13 +39,10 @@ class ProfileController extends Controller
 
     /**
      * Delete the user's account.
+     * Pas de vérification par mot de passe (auth Google uniquement).
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
         $user = $request->user();
 
         Auth::logout();

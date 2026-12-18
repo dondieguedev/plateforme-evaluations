@@ -8,12 +8,7 @@
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-10 mx-auto text-center">
-                <!-- Badge -->
-                <div class="hero-badge">
-                    <i class="bi bi-lightning-fill"></i>
-                    Plateforme d'évaluation professionnelle
-                </div>
-                
+                               
                 <!-- Titre principal -->
                 <h1 class="display-3 fw-bold mb-4">
                     Évaluez vos apprenants
@@ -37,8 +32,8 @@
                             Passer un quiz
                         </a>
                     @else
-                        <a href="{{ route('register') }}" class="btn btn-primary btn-lg px-5 py-3">
-                            Commencer gratuitement
+                        <a href="{{ route('google.redirect') }}" class="btn btn-primary btn-lg px-5 py-3">
+                            Commencer avec Google
                             <i class="bi bi-arrow-right ms-2"></i>
                         </a>
                         <a href="{{ route('login') }}" class="btn btn-outline-primary btn-lg px-5 py-3">
@@ -54,7 +49,7 @@
                         <div class="text-muted">En ligne</div>
                     </div>
                     <div class="col-6 col-md-3 mb-4">
-                        <div class="stat-number">∞</div>
+                        <div class="stat-number"><i class="bi bi-infinity" style="font-size:2.5rem;"></i></div>
                         <div class="text-muted">Types de questions</div>
                     </div>
                     <div class="col-6 col-md-3 mb-4">
@@ -189,13 +184,13 @@
                 
                 <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
                     @auth
-                        <a href="{{ route('quizzes.create') }}" class="btn btn-light btn-lg px-5 py-3">
+                        <a href="{{ route('quizzes.create') }}" class="btn btn-light btn-lg px-5 py-3 text-brand">
                             Créer ma première évaluation
                             <i class="bi bi-arrow-right ms-2"></i>
                         </a>
                     @else
-                        <a href="{{ route('register') }}" class="btn btn-light btn-lg px-5 py-3">
-                            Commencer gratuitement
+                        <a href="{{ route('google.redirect') }}" class="btn btn-light btn-lg px-5 py-3">
+                            Commencer avec Google
                             <i class="bi bi-arrow-right ms-2"></i>
                         </a>
                         <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg px-5 py-3">
