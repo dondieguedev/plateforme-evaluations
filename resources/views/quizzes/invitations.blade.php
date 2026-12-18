@@ -96,8 +96,8 @@
                         <i class="bi bi-file-earmark-spreadsheet me-2"></i>Import Excel / CSV
                     </h5>
                     <p class="text-muted small mb-3">
-                        Importez plusieurs apprenants à la fois. Le fichier doit contenir
-                        une colonne <strong>email</strong>.
+                        Importez plusieurs apprenants à la fois. Les adresses email sont
+                        <strong>détectées automatiquement</strong>, quelle que soit la colonne ou le nom de l'en-tête.
                     </p>
 
                     <form method="POST"
@@ -110,22 +110,22 @@
                                    name="file"
                                    id="file"
                                    class="form-control @error('file') is-invalid @enderror"
-                                   accept=".xlsx,.xls,.csv"
+                                   accept=".xlsx,.xls,.csv,.txt"
                                    required>
                             @error('file')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
-                        {{-- Aperçu du format attendu --}}
+                        {{-- Info --}}
                         <div class="alert alert-primary p-2 mb-3" style="font-size:0.8rem;">
                             <i class="bi bi-info-circle me-1"></i>
-                            Format attendu : colonne <code>email</code> en première ligne (en-tête).
-                            <br>Exemple : <code>email</code> → <code>jean@exemple.com</code>
+                            Aucun format imposé : toutes les feuilles et toutes les colonnes sont analysées.
+                            Vous pourrez <strong>vérifier la liste des emails</strong> avant l'envoi.
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-upload me-2"></i>Importer et envoyer les invitations
+                            <i class="bi bi-eye me-2"></i>Analyser et prévisualiser
                         </button>
                     </form>
                 </div>

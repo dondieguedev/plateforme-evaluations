@@ -8,10 +8,10 @@ use App\Models\Quiz;
 use App\Models\QuizInvitation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Maatwebsite\Excel\Facades\Excel;
 
 class QuizInvitationController extends Controller
 {
@@ -52,33 +52,109 @@ class QuizInvitationController extends Controller
     }
 
     // ──────────────────────────────────────────────
-    // Import Excel / CSV
+    // ÉTAPE 1 : analyse du fichier → aperçu (aucun envoi)
     // ──────────────────────────────────────────────
     public function importExcel(Request $request, Quiz $quiz): RedirectResponse
     {
         $this->authorizeOwner($quiz);
 
         $request->validate([
-            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'], // 5 Mo max
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120'], // 5 Mo max
         ]);
 
-        $import = new InvitationsImport();
-        Excel::import($import, $request->file('file'));
+        @set_time_limit(300);
+        @ini_set('memory_limit', '512M');
 
-        $emails = $import->getEmails();
+        try {
+            $emails = InvitationsImport::extract($request->file('file'));
+        } catch (\Throwable $e) {
+            report($e);
 
-        if (empty($emails)) {
-            return back()->with('error', 'Aucun email valide trouvé dans le fichier. Vérifiez que votre fichier contient une colonne "email".');
+            return back()->with('error', "Impossible de lire ce fichier. Vérifiez qu'il n'est pas corrompu ou protégé par mot de passe.");
         }
 
+        if (empty($emails)) {
+            return back()->with('error', 'Aucune adresse email trouvée dans le fichier.');
+        }
+
+        // On garde la liste 30 minutes en cache, liée à l'utilisateur et au quiz
+        $token = Str::random(40);
+        Cache::put($this->cacheKey($quiz, $token), $emails, now()->addMinutes(30));
+
+        return redirect()->route('quizzes.invitations.preview', [$quiz, $token]);
+    }
+
+    // ──────────────────────────────────────────────
+    // Page d'aperçu des emails détectés
+    // ──────────────────────────────────────────────
+    public function preview(Quiz $quiz, string $token): View|RedirectResponse
+    {
+        $this->authorizeOwner($quiz);
+
+        $emails = Cache::get($this->cacheKey($quiz, $token));
+
+        if (! is_array($emails) || empty($emails)) {
+            return redirect()
+                ->route('quizzes.invitations.index', $quiz)
+                ->with('error', "L'aperçu a expiré. Veuillez réimporter votre fichier.");
+        }
+
+        $existing = $this->existingEmails($quiz);
+
+        $rows = array_map(fn (string $email) => [
+            'email'  => $email,
+            'exists' => isset($existing[$email]),
+        ], $emails);
+
+        $newCount      = count(array_filter($rows, fn ($r) => ! $r['exists']));
+        $existingCount = count($rows) - $newCount;
+
+        return view('quizzes.invitations-preview', compact('quiz', 'token', 'rows', 'newCount', 'existingCount'));
+    }
+
+    // ──────────────────────────────────────────────
+    // ÉTAPE 2 : confirmation → envoi des invitations
+    // ──────────────────────────────────────────────
+    public function confirm(Request $request, Quiz $quiz, string $token): RedirectResponse
+    {
+        $this->authorizeOwner($quiz);
+
+        $key    = $this->cacheKey($quiz, $token);
+        $cached = Cache::get($key);
+
+        if (! is_array($cached) || empty($cached)) {
+            return redirect()
+                ->route('quizzes.invitations.index', $quiz)
+                ->with('error', "L'aperçu a expiré. Veuillez réimporter votre fichier.");
+        }
+
+        $request->validate([
+            'selected' => ['nullable', 'string'],
+        ]);
+
+        // Emails cochés (un par ligne) — on ne garde que ceux qui étaient dans l'aperçu
+        $selected = preg_split('/\R/', (string) $request->input('selected'), -1, PREG_SPLIT_NO_EMPTY);
+        $selected = array_map(fn ($e) => strtolower(trim($e)), $selected);
+        $emails   = array_values(array_intersect($cached, $selected));
+
+        if (empty($emails)) {
+            return back()->with('error', 'Aucun email sélectionné.');
+        }
+
+        @set_time_limit(300);
+
         [$sent, $skipped] = $this->sendInvitation($quiz, $emails);
+
+        Cache::forget($key);
 
         $message = "{$sent} invitation(s) envoyée(s).";
         if ($skipped > 0) {
             $message .= " {$skipped} adresse(s) ignorée(s) (déjà invitées).";
         }
 
-        return back()->with('success', $message);
+        return redirect()
+            ->route('quizzes.invitations.index', $quiz)
+            ->with('success', $message);
     }
 
     // ──────────────────────────────────────────────
@@ -122,13 +198,10 @@ class QuizInvitationController extends Controller
         $sent    = 0;
         $skipped = 0;
 
-        foreach ($emails as $email) {
-            // Vérifie si l'invitation existe déjà
-            $exists = QuizInvitation::where('quiz_id', $quiz->id)
-                ->where('email', $email)
-                ->exists();
+        $existing = $this->existingEmails($quiz);
 
-            if ($exists) {
+        foreach ($emails as $email) {
+            if (isset($existing[$email])) {
                 $skipped++;
                 continue;
             }
@@ -139,7 +212,8 @@ class QuizInvitationController extends Controller
                 'token'   => Str::random(64),
             ]);
 
-            // Envoi de l'email
+            $existing[$email] = true;
+
             try {
                 Mail::to($email)->send(new QuizInvitationMail($quiz, $invitation));
             } catch (\Throwable $e) {
@@ -154,12 +228,32 @@ class QuizInvitationController extends Controller
     }
 
     // ──────────────────────────────────────────────
+    // Emails déjà invités pour ce quiz (clé = email)
+    // ──────────────────────────────────────────────
+    private function existingEmails(Quiz $quiz): array
+    {
+        return QuizInvitation::where('quiz_id', $quiz->id)
+            ->pluck('email')
+            ->map(fn ($e) => strtolower($e))
+            ->flip()
+            ->all();
+    }
+
+    // ──────────────────────────────────────────────
+    // Clé de cache liée à l'utilisateur, au quiz et au token
+    // ──────────────────────────────────────────────
+    private function cacheKey(Quiz $quiz, string $token): string
+    {
+        return 'invitation_import:' . auth()->id() . ':' . $quiz->id . ':' . $token;
+    }
+
+    // ──────────────────────────────────────────────
     // Vérification propriétaire
     // ──────────────────────────────────────────────
     private function authorizeOwner(Quiz $quiz): void
     {
         if ($quiz->user_id !== auth()->id()) {
-            abort(403, 'Vous n\'êtes pas le propriétaire de cette évaluation.');
+            abort(403, "Vous n'êtes pas le propriétaire de cette évaluation.");
         }
     }
 }

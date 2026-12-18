@@ -85,50 +85,37 @@
                         <i class="bi bi-person me-2" style="color:var(--brand);"></i>Informations personnelles
                     </h3>
                     <p class="text-muted mb-4" style="font-size:.875rem;">
-                        Ces informations proviennent de votre compte Google et ne sont pas modifiables ici.
+                        Ces informations proviennent de votre compte Google et ne peuvent pas être modifiées ici.
                     </p>
 
                     <div class="row g-3">
                         {{-- Nom --}}
                         <div class="col-12 col-sm-6">
-                            <label for="name" class="form-label fw-semibold small">
-                                Nom complet
-                                <i class="bi bi-lock-fill ms-1 text-muted" style="font-size:.7rem;"></i>
-                            </label>
-                            <input type="text"
-                                   id="name"
-                                   class="form-control"
-                                   value="{{ $user->name }}"
-                                   readonly
-                                   tabindex="-1"
-                                   style="background:var(--neutral-surface-alt);cursor:not-allowed;">
+                            <label class="form-label fw-semibold">Nom complet</label>
+                            <div class="form-control" style="background:var(--neutral-surface-alt);cursor:default;color:var(--neutral-text);">
+                                {{ $user->name }}
+                            </div>
                         </div>
 
                         {{-- Email --}}
                         <div class="col-12 col-sm-6">
-                            <label for="email" class="form-label fw-semibold small">
+                            <label class="form-label fw-semibold">
                                 Adresse email
                                 <span class="badge ms-1" style="background:var(--brand-tint);color:var(--brand);font-size:.65rem;">vérifié par Google</span>
-                                <i class="bi bi-lock-fill ms-1 text-muted" style="font-size:.7rem;"></i>
                             </label>
-                            <input type="email"
-                                   id="email"
-                                   class="form-control"
-                                   value="{{ $user->email }}"
-                                   readonly
-                                   tabindex="-1"
-                                   style="background:var(--neutral-surface-alt);cursor:not-allowed;">
+                            <div class="form-control" style="background:var(--neutral-surface-alt);cursor:default;color:var(--neutral-text);">
+                                {{ $user->email }}
+                            </div>
                         </div>
                     </div>
 
-                    {{-- ID Google --}}
                     @if($user->google_id)
                         <div class="mt-3 p-3 rounded" style="background:var(--neutral-surface-alt);">
                             <div class="d-flex align-items-center gap-2">
                                 <i class="bi bi-google text-muted"></i>
                                 <div>
-                                    <div class="text-muted small" style="font-size:.75rem;">Compte Google associé</div>
-                                    <div class="fw-semibold small" style="color:var(--neutral-text);">{{ $user->email }}</div>
+                                    <div class="text-muted" style="font-size:.8rem;">Compte Google associé</div>
+                                    <div class="fw-semibold" style="color:var(--neutral-text);font-size:.9rem;">{{ $user->email }}</div>
                                 </div>
                                 <span class="badge ms-auto" style="background:var(--brand);color:#fff;font-size:.7rem;">Actif</span>
                             </div>

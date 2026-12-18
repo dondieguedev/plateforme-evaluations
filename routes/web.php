@@ -24,6 +24,11 @@ Route::middleware('auth')->group(function () {
 
     // Invitations (quiz privé)
     Route::get('/quizzes/{quiz}/invitations', [QuizInvitationController::class, 'index'])->name('quizzes.invitations');
+    Route::get('quizzes/{quiz}/invitations/preview/{token}', [QuizInvitationController::class, 'preview'])
+        ->name('quizzes.invitations.preview');
+
+    Route::post('quizzes/{quiz}/invitations/confirm/{token}', [QuizInvitationController::class, 'confirm'])
+        ->name('quizzes.invitations.confirm');
     Route::post('/quizzes/{quiz}/invitations', [QuizInvitationController::class, 'store'])->name('quizzes.invitations.store');
     Route::post('/quizzes/{quiz}/invitations/import', [QuizInvitationController::class, 'importExcel'])->name('quizzes.invitations.import');
     Route::post('/quizzes/{quiz}/invitations/{invitation}/resend', [QuizInvitationController::class, 'resend'])->name('quizzes.invitations.resend');

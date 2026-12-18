@@ -2,39 +2,68 @@
 
 namespace App\Imports;
 
-use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\ToCollection;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
+use Maatwebsite\Excel\Facades\Excel;
 
 /**
- * Lit un fichier Excel/CSV et extrait les emails.
+ * Extraction intelligente des emails d'un fichier Excel / CSV.
  *
- * Formats acceptés (avec ou sans ligne d'en-tête) :
- *   - Colonne "email"  → détectée automatiquement via l'en-tête
- *   - Colonne "Email"  → idem (WithHeadingRow normalise en minuscules)
- *   - Colonne A sans en-tête → chaque cellule de la première colonne
+ * Aucun format imposé :
+ *   - pas besoin de colonne "email" ni d'en-tête
+ *   - toutes les feuilles, lignes et colonnes sont analysées
+ *   - plusieurs emails possibles dans une même cellule (; , espace, retour ligne)
+ *   - gère "mailto:", espaces parasites, majuscules
+ *   - doublons supprimés, chaque adresse validée
  */
-class InvitationsImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
+class InvitationsImport
 {
-    /** @var array<string> */
-    private array $emails = [];
+    private const EMAIL_REGEX = '/[A-Z0-9._%+\-]+@[A-Z0-9](?:[A-Z0-9\-]*[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9\-]*[A-Z0-9])?)*\.[A-Z]{2,}/i';
 
-    public function collection(Collection $rows): void
+    /**
+     * @param  \Illuminate\Http\UploadedFile|string  $file
+     * @return array<string> emails uniques, en minuscules
+     */
+    public static function extract($file): array
     {
-        foreach ($rows as $row) {
-            // Cherche une colonne "email" (WithHeadingRow met les clés en snake_case minuscules)
-            $email = $row['email'] ?? $row['e_mail'] ?? $row[array_key_first($row->toArray())] ?? null;
+        // toArray() lit toutes les feuilles : [feuille][ligne][colonne]
+        $sheets = Excel::toArray(new \stdClass(), $file);
 
-            if ($email && filter_var(trim($email), FILTER_VALIDATE_EMAIL)) {
-                $this->emails[] = strtolower(trim($email));
+        $emails = [];
+
+        foreach ($sheets as $rows) {
+            foreach ($rows as $row) {
+                foreach ($row as $cell) {
+                    if ($cell === null || $cell === '' || is_bool($cell)) {
+                        continue;
+                    }
+
+                    // Les nombres (téléphones, etc.) ne sont pas des emails
+                    if (is_int($cell) || is_float($cell)) {
+                        continue;
+                    }
+
+                    $text = (string) $cell;
+
+                    // Pas de "@" => rien à chercher
+                    if (strpos($text, '@') === false) {
+                        continue;
+                    }
+
+                    // Espaces insécables et caractères invisibles
+                    $text = preg_replace('/[\x{00A0}\x{200B}\x{FEFF}]/u', ' ', $text);
+
+                    if (preg_match_all(self::EMAIL_REGEX, $text, $matches)) {
+                        foreach ($matches[0] as $candidate) {
+                            $email = strtolower(trim($candidate, " \t\n\r\0\x0B.,;:<>()[]'\""));
+
+                            if (strlen($email) <= 255 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                                $emails[$email] = true; // clé = déduplication
+                            }
+                        }
+                    }
+                }
             }
         }
-    }
 
-    /** @return array<string> */
-    public function getEmails(): array
-    {
-        return array_values(array_unique($this->emails));
+        return array_keys($emails);
     }
 }
