@@ -124,7 +124,7 @@
                                     <div>
                                         <div class="fw-semibold d-flex align-items-center gap-2">
                                             <i class="bi bi-lock text-brand"></i>
-                                            Privé — sur invitation
+                                            Privé - sur invitation
                                         </div>
                                         <div class="text-muted small">Uniquement les apprenants que vous invitez auront accès.</div>
                                     </div>

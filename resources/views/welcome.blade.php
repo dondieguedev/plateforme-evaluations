@@ -42,23 +42,23 @@
                     @endauth
                 </div>
                 
-                <!-- Statistiques -->
+                <!-- Statistiques réelles de la plateforme -->
                 <div class="row justify-content-center mt-5 pt-5">
                     <div class="col-6 col-md-3 mb-4">
-                        <div class="stat-number">100%</div>
-                        <div class="text-muted">En ligne</div>
+                        <div class="stat-number">{{ $stats['quizzes'] > 0 ? $stats['quizzes'] : '—' }}</div>
+                        <div class="text-muted">{{ $stats['quizzes'] <= 1 ? 'Évaluation' : 'Évaluations' }}</div>
                     </div>
                     <div class="col-6 col-md-3 mb-4">
-                        <div class="stat-number"><i class="bi bi-infinity" style="font-size:2.5rem;"></i></div>
-                        <div class="text-muted">Types de questions</div>
+                        <div class="stat-number">{{ $stats['users'] > 0 ? $stats['users'] : '—' }}</div>
+                        <div class="text-muted">{{ $stats['users'] <= 1 ? 'Utilisateur' : 'Utilisateurs' }}</div>
                     </div>
                     <div class="col-6 col-md-3 mb-4">
-                        <div class="stat-number">24/7</div>
-                        <div class="text-muted">Disponibilité</div>
+                        <div class="stat-number">{{ $stats['participations'] > 0 ? $stats['participations'] : '—' }}</div>
+                        <div class="text-muted">{{ $stats['participations'] <= 1 ? 'Quiz passé' : 'Quiz passés' }}</div>
                     </div>
                     <div class="col-6 col-md-3 mb-4">
-                        <div class="stat-number">100%</div>
-                        <div class="text-muted">Responsive</div>
+                        <div class="stat-number">{{ $stats['avg_score'] !== null ? $stats['avg_score'].'%' : '—' }}</div>
+                        <div class="text-muted">Score moyen</div>
                     </div>
                 </div>
             </div>

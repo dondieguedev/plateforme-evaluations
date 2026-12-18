@@ -1,12 +1,12 @@
 #!/bin/bash
 # ============================================================
-# Script de déploiement EvalPro — evalpro.ujam54.com
+# Script de déploiement EvalPro - evalpro.ujam54.com
 # Usage : bash deploy.sh
 # ============================================================
 set -e
 
 APP_DIR="/home/ubuntu/projets/evalpro"
-echo "==> Déploiement EvalPro — $(date)"
+echo "==> Déploiement EvalPro - $(date)"
 
 cd "$APP_DIR"
 
@@ -42,4 +42,4 @@ sudo systemctl reload php8.4-fpm
 # 9. Remise en ligne
 php artisan up
 
-echo "==> Déploiement terminé — $(date)"
+echo "==> Déploiement terminé - $(date)"

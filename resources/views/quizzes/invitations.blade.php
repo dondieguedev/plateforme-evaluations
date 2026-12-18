@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Invitations — ' . $quiz->title)
+@section('title', 'Invitations - ' . $quiz->title)
 
 @section('content')
 <div class="container py-4">

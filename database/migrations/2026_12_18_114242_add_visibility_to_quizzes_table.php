@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::table('quizzes', function (Blueprint $table) {
             // Remplace is_published par un champ visibility à 3 états
-            // 'draft'   = brouillon — visible uniquement par le créateur
-            // 'public'  = public — visible par tous les apprenants connectés
-            // 'private' = privé — visible uniquement par les apprenants invités
+            // 'draft'   = brouillon - visible uniquement par le créateur
+            // 'public'  = public - visible par tous les apprenants connectés
+            // 'private' = privé - visible uniquement par les apprenants invités
             $table->string('visibility')->default('draft')->after('is_published');
         });
     }

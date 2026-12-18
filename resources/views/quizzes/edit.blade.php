@@ -114,7 +114,7 @@
                                            {{ old('visibility', $quiz->visibility) === 'private' ? 'checked' : '' }}>
                                     <div>
                                         <div class="fw-semibold d-flex align-items-center gap-2">
-                                            <i class="bi bi-lock text-brand"></i>Privé — sur invitation
+                                            <i class="bi bi-lock text-brand"></i>Privé - sur invitation
                                         </div>
                                         <div class="text-muted small">Uniquement les apprenants invités auront accès.</div>
                                     </div>

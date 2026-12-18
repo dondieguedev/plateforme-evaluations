@@ -610,7 +610,7 @@
 </script>
 
 <style>
-/* Styles — charte monochrome institutionnelle EvalPro */
+/* Styles - charte monochrome institutionnelle EvalPro */
 :root {
     --primary-color: #326B65;
     --success-color: #326B65;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Connexion — EvalPro</title>
+    <title>Connexion - EvalPro</title>
 
     <link rel="icon" type="image/png" href="/evalpro.png">
 
@@ -296,7 +296,7 @@
             {{-- Header --}}
             <div class="login-header">
                 <img src="/evalpro.png"
-                     alt="Logo EvalPro — Plateforme d'évaluation"
+                     alt="Logo EvalPro - Plateforme d'évaluation"
                      class="login-logo">
                 <div class="login-brand-name">EvalPro</div>
                 <div class="login-brand-sub">Plateforme d'évaluation</div>
