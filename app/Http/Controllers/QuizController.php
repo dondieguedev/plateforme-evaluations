@@ -12,13 +12,25 @@ class QuizController extends Controller
 {
     /**
      * Afficher la liste des quizzes
+     * Inclut les evaluations dont l'utilisateur est createur OU collaborateur
      */
     public function index()
     {
-        $quizzes = Quiz::where('user_id', auth()->id())
-                      ->withCount(['questions', 'participations'])
-                      ->latest()
-                      ->paginate(10);
+        $userId = auth()->id();
+
+        // IDs des quizzes ou l'utilisateur est collaborateur accepte
+        $collaboratorQuizIds = \App\Models\QuizCollaborator::where('user_id', $userId)
+            ->whereNotNull('accepted_at')
+            ->pluck('quiz_id');
+
+        $quizzes = Quiz::where(function ($q) use ($userId, $collaboratorQuizIds) {
+                $q->where('user_id', $userId)
+                  ->orWhereIn('id', $collaboratorQuizIds);
+            })
+            ->withCount(['questions', 'participations'])
+            ->latest()
+            ->paginate(10);
+
         return view('quizzes.index', compact('quizzes'));
     }
 

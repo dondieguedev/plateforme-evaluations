@@ -65,6 +65,11 @@
                                                 {{ Str::limit($quiz->description, 50) }}
                                             </div>
                                         @endif
+                                        @if($quiz->user_id !== auth()->id())
+                                            <span class="badge mt-1" style="background:var(--brand-tint);color:var(--brand);font-size:.7rem;">
+                                                <i class="bi bi-person-badge me-1"></i>Surveillant
+                                            </span>
+                                        @endif
                                     </td>
                                     <td>
                                         <span class="badge bg-secondary">
