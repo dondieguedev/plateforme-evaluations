@@ -55,6 +55,26 @@ class Quiz extends Model
         return $this->hasMany(QuizInvitation::class);
     }
 
+    public function collaborators()
+    {
+        return $this->hasMany(QuizCollaborator::class);
+    }
+
+    /**
+     * Vérifie si un utilisateur peut gérer ce quiz
+     * (créateur ou collaborateur accepté)
+     */
+    public function canBeManagedBy(User $user): bool
+    {
+        if ($this->user_id === $user->id) {
+            return true;
+        }
+        return $this->collaborators()
+            ->where('user_id', $user->id)
+            ->whereNotNull('accepted_at')
+            ->exists();
+    }
+
     /** Vérifie si un email est invité à ce quiz privé */
     public function isEmailInvited(string $email): bool
     {

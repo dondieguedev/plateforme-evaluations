@@ -123,10 +123,15 @@
                                             @if($quiz->visibility === 'private')
                                                 <a href="{{ route('quizzes.invitations', $quiz) }}"
                                                    class="btn btn-sm btn-outline-primary"
-                                                   title="Invitations">
+                                                   title="Invitations apprenants">
                                                     <i class="bi bi-person-plus"></i>
                                                 </a>
                                             @endif
+                                            <a href="{{ route('quizzes.collaborators', $quiz) }}"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Surveillants">
+                                                <i class="bi bi-person-badge"></i>
+                                            </a>
                                             {{-- Bouton verrou rapide --}}
                                             <form method="POST" action="{{ route('quizzes.toggle-lock', $quiz) }}" class="d-inline">
                                                 @csrf

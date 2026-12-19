@@ -57,30 +57,40 @@ class GoogleController extends Controller
 
         request()->session()->regenerate();
 
-        // Lier les invitations en attente pour cet email et détecter le quiz cible
+        // Lier les invitations apprenants en attente
         $redirectUrl = null;
-
         \App\Models\QuizInvitation::where('email', $user->email)
             ->whereNull('accepted_at')
             ->each(function ($inv) use (&$redirectUrl) {
                 $inv->accept(Auth::user());
-                // Si un token d'invitation est en session, utiliser ce quiz comme cible
                 if (session('invitation_token') === $inv->token) {
                     $redirectUrl = route('participant.quizzes.show', $inv->quiz_id);
                 }
             });
 
-        // Fallback : token en session mais invitation déjà acceptée
+        // Lier les invitations collaborateurs en attente
+        \App\Models\QuizCollaborator::where('email', $user->email)
+            ->whereNull('accepted_at')
+            ->each(function ($collab) use (&$redirectUrl) {
+                $collab->accept(Auth::user());
+                if (session('invitation_token') === $collab->token) {
+                    $redirectUrl = route('quizzes.participations', $collab->quiz_id);
+                }
+            });
+
+        // Fallback token en session
         if (!$redirectUrl && session('invitation_token')) {
             $inv = \App\Models\QuizInvitation::where('token', session('invitation_token'))->first();
             if ($inv) {
                 $redirectUrl = route('participant.quizzes.show', $inv->quiz_id);
             }
+            $col = \App\Models\QuizCollaborator::where('token', session('invitation_token'))->first();
+            if ($col) {
+                $redirectUrl = route('quizzes.participations', $col->quiz_id);
+            }
         }
 
-        // Nettoyer le token de session
         request()->session()->forget('invitation_token');
-
         return redirect($redirectUrl ?? route('dashboard'));
     }
 }

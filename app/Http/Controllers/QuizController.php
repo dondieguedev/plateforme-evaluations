@@ -72,15 +72,17 @@ class QuizController extends Controller
 
     /**
      * Afficher le formulaire d'édition
+     * Accessible au createur ET aux collaborateurs
      */
     public function edit(Quiz $quiz)
     {
-       // $this->authorize('update', $quiz);
+        if (! $quiz->canBeManagedBy(auth()->user())) abort(403);
         return view('quizzes.edit', compact('quiz'));
     }
 
     /**
      * Mettre à jour un quiz
+     * Accessible au createur ET aux collaborateurs
      */
     public function update(Request $request, Quiz $quiz)
     {
@@ -141,20 +143,22 @@ class QuizController extends Controller
 
     /**
      * Afficher les questions d'un quiz
+     * Accessible au createur ET aux collaborateurs
      */
     public function questions(Quiz $quiz)
     {
-        // $this->authorize('update', $quiz);
+        if (! $quiz->canBeManagedBy(auth()->user())) abort(403);
         $questions = $quiz->questions;
         return view('quizzes.questions', compact('quiz', 'questions'));
     }
 
     /**
      * Afficher les participations à un quiz (pour les corrections)
+     * Accessible au createur ET aux collaborateurs
      */
     public function participations(Quiz $quiz)
     {
-       // $this->authorize('view', $quiz);
+        if (! $quiz->canBeManagedBy(auth()->user())) abort(403);
         $participations = $quiz->participations()
             ->with('user')
             ->withCount('answers')
@@ -169,7 +173,7 @@ class QuizController extends Controller
      */
     public function showParticipation(Quiz $quiz, Participation $participation)
     {
-        $questions = $quiz->questions()->get();
+        if (! $quiz->canBeManagedBy(auth()->user())) abort(403);
 
         // Charger les réponses avec le décodage JSON de answer_content
         $answers = $participation->answers()

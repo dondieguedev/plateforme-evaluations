@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizInvitationController;
+use App\Http\Controllers\QuizCollaboratorController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\ParticipantController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/quizzes/{quiz}/questions', [QuizController::class, 'questions'])->name('quizzes.questions');
     Route::get('/quizzes/{quiz}/participations', [QuizController::class, 'participations'])->name('quizzes.participations');
     Route::post('/quizzes/{quiz}/toggle-lock', [QuizController::class, 'toggleLock'])->name('quizzes.toggle-lock');
+
+    // Surveillants / collaborateurs
+    Route::get('/quizzes/{quiz}/collaborators', [QuizCollaboratorController::class, 'index'])->name('quizzes.collaborators');
+    Route::post('/quizzes/{quiz}/collaborators', [QuizCollaboratorController::class, 'store'])->name('quizzes.collaborators.store');
+    Route::post('/quizzes/{quiz}/collaborators/{collaborator}/resend', [QuizCollaboratorController::class, 'resend'])->name('quizzes.collaborators.resend');
+    Route::delete('/quizzes/{quiz}/collaborators/{collaborator}', [QuizCollaboratorController::class, 'destroy'])->name('quizzes.collaborators.destroy');
 
     // Invitations (quiz privé)
     Route::get('/quizzes/{quiz}/invitations', [QuizInvitationController::class, 'index'])->name('quizzes.invitations');
