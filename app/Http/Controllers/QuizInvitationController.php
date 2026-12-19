@@ -256,8 +256,7 @@ class QuizInvitationController extends Controller
     // ──────────────────────────────────────────────
     // Vérification propriétaire
     // ──────────────────────────────────────────────
-    private function authorizeOwner(Quiz $quiz): void
-    {
+    private function authorizeOwner(Quiz $quiz): void  {
         if ($quiz->user_id !== auth()->id()) {
             abort(403, "Vous n'êtes pas le propriétaire de cette évaluation.");
         }

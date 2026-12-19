@@ -181,6 +181,38 @@ class QuizController extends Controller
     }
 
     /**
+     * Autoriser un apprenant bloque a reprendre l'evaluation
+     */
+    public function authorizeRepass(Quiz $quiz, Participation $participation)
+    {
+        if (! $quiz->canBeManagedBy(auth()->user())) abort(403);
+
+        $lastAttempt = \App\Models\Participation::where('quiz_id', $quiz->id)
+            ->where('user_id', $participation->user_id)
+            ->max('attempt_number') ?? 1;
+
+        \App\Models\Participation::create([
+            'quiz_id'           => $quiz->id,
+            'user_id'           => $participation->user_id,
+            'started_at'        => null,
+            'status'            => 'in_progress',
+            'attempt_number'    => $lastAttempt + 1,
+            'repass_authorized' => true,
+            'authorized_by'     => auth()->id(),
+            'authorized_at'     => now(),
+        ]);
+
+        $participation->update([
+            'repass_authorized' => true,
+            'authorized_by'     => auth()->id(),
+            'authorized_at'     => now(),
+        ]);
+
+        return redirect()->route('quizzes.participations', $quiz)
+            ->with('success', 'Reprise autorisee pour l\'apprenant (tentative '.($lastAttempt + 1).').');
+    }
+
+    /**
      * Afficher les détails d'une participation (réponses)
      */
     public function showParticipation(Quiz $quiz, Participation $participation)
@@ -206,6 +238,15 @@ class QuizController extends Controller
         $pointsTotal  = $questions->sum('points');
         $scorePercent = $pointsTotal > 0 ? round(($pointsEarned / $pointsTotal) * 100, 1) : 0;
 
+        // Logs de violations
+        $violationLogs = $participation->violationLogs()->get();
+
+        // Toutes les tentatives de cet apprenant sur ce quiz
+        $allAttempts = \App\Models\Participation::where('quiz_id', $quiz->id)
+            ->where('user_id', $participation->user_id)
+            ->orderBy('attempt_number')
+            ->get();
+
         return view('quizzes.participation-details', compact(
             'quiz',
             'participation',
@@ -214,6 +255,8 @@ class QuizController extends Controller
             'pointsEarned',
             'pointsTotal',
             'scorePercent',
+            'violationLogs',
+            'allAttempts',
         ));
     }
 

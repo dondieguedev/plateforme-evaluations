@@ -22,13 +22,19 @@ class Participation extends Model
         'violations',
         'cheating_detected',
         'blocked_at',
+        'attempt_number',
+        'repass_authorized',
+        'authorized_by',
+        'authorized_at',
     ];
 
     protected $casts = [
         'started_at'        => 'datetime',
         'completed_at'      => 'datetime',
         'blocked_at'        => 'datetime',
+        'authorized_at'     => 'datetime',
         'cheating_detected' => 'boolean',
+        'repass_authorized' => 'boolean',
     ];
 
     // Événement de démarrage (boot)
@@ -62,6 +68,16 @@ class Participation extends Model
     public function answers()
     {
         return $this->hasMany(Answer::class);
+    }
+
+    public function violationLogs()
+    {
+        return $this->hasMany(ViolationLog::class)->orderBy('violation_number');
+    }
+
+    public function authorizedBy()
+    {
+        return $this->belongsTo(User::class, 'authorized_by');
     }
 
     // Accesseur pour vérifier si le temps est écoulé

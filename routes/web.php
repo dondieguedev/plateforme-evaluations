@@ -82,6 +82,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/quizzes/{quiz}/participations/{participation}/auto-correct', [QuizController::class, 'autoCorrectAll'])
         ->name('quizzes.participation.auto-correct');
+
+    Route::post('/quizzes/{quiz}/participations/{participation}/authorize-repass', [QuizController::class, 'authorizeRepass'])
+        ->name('quizzes.participation.authorize-repass');
 });
 
 require __DIR__.'/auth.php';

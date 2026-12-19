@@ -21,6 +21,100 @@
 
     <!-- Résumé du résultat -->
     <div class="row g-4 mb-4">
+
+    {{-- ── Bloc blocage pour triche ── --}}
+    @if($participation->cheating_detected)
+    <div class="col-12">
+        <div class="card border-0 shadow-sm mb-2" style="border-radius:12px;">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <i class="bi bi-shield-exclamation flex-shrink-0"
+                       style="font-size:2rem;color:var(--neutral-text);"></i>
+                    <div>
+                        <h4 class="fw-bold mb-1" style="color:var(--neutral-text);">
+                            Votre copie a ete bloquee automatiquement
+                        </h4>
+                        <p class="text-muted mb-0">
+                            Le systeme de surveillance a detecte des infractions aux regles d'examen.
+                            @if($participation->blocked_at)
+                                Blocage effectue le <strong>{{ $participation->blocked_at->format('d/m/Y a H:i:s') }}</strong>.
+                            @endif
+                        </p>
+                    </div>
+                </div>
+
+                {{-- Regles rappelees --}}
+                <div class="p-3 rounded mb-3" style="background:var(--neutral-surface-alt);border:1px solid var(--neutral-border);">
+                    <div class="fw-semibold small mb-2">Regles de l'examen rappelees :</div>
+                    <ul class="mb-0 small text-muted">
+                        <li>Rester en plein ecran pendant toute la duree de l'evaluation</li>
+                        <li>Ne jamais changer d'onglet ou de fenetre</li>
+                        <li>Ne pas tenter de copier, coller ou capturer l'ecran</li>
+                        <li>Maintenir la fenetre de l'evaluation en premier plan</li>
+                    </ul>
+                </div>
+
+                {{-- Violations detectees --}}
+                @php $violations = $participation->violationLogs; @endphp
+                @if($violations->isNotEmpty())
+                    <div class="fw-semibold small mb-2">
+                        {{ $violations->count() }} infraction(s) enregistree(s) :
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" style="font-size:.875rem;">
+                            <thead class="table-light">
+                                <tr><th>N°</th><th>Infraction</th><th>Heure</th><th>Resultat</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach($violations as $log)
+                                <tr>
+                                    <td><span class="badge" style="background:var(--brand-tint);color:var(--brand);">{{ $log->violation_number }}</span></td>
+                                    <td>{{ $log->description }}</td>
+                                    <td class="text-muted">{{ $log->created_at->format('H:i:s') }}</td>
+                                    <td>
+                                        @if($log->is_fatal)
+                                            <span class="badge" style="background:var(--neutral-text);color:#fff;">Blocage</span>
+                                        @else
+                                            <span class="badge" style="background:var(--brand-tint);color:var(--brand);">Avertissement</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+
+                {{-- Reprise autorisee ? --}}
+                @php
+                    $latestAttempt = \App\Models\Participation::where('quiz_id', $quiz->id)
+                        ->where('user_id', auth()->id())
+                        ->orderByDesc('attempt_number')
+                        ->first();
+                    $canRestart = $latestAttempt && $latestAttempt->id !== $participation->id
+                        && $latestAttempt->status === 'in_progress'
+                        && $latestAttempt->repass_authorized;
+                @endphp
+                @if($canRestart)
+                    <div class="mt-3 p-3 rounded" style="background:var(--brand-tint);border:1px solid var(--brand-tint-strong);">
+                        <i class="bi bi-check-circle me-2" style="color:var(--brand);"></i>
+                        <strong style="color:var(--brand);">Une reprise a ete autorisee par l'evaluateur.</strong>
+                        <div class="mt-2">
+                            <a href="{{ route('participant.quizzes.show', $quiz) }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-play-circle me-2"></i>Reprendre l'evaluation (tentative {{ $latestAttempt->attempt_number }})
+                            </a>
+                        </div>
+                    </div>
+                @else
+                    <div class="mt-3 p-3 rounded text-muted" style="background:var(--neutral-surface-alt);border:1px solid var(--neutral-border);">
+                        <i class="bi bi-clock me-2"></i>
+                        En attente d'une decision de l'evaluateur. Contactez votre evaluateur si vous pensez qu'il y a eu une erreur.
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+    @endif
         <!-- Carte principale -->
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm">

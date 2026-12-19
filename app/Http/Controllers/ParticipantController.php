@@ -82,12 +82,38 @@ class ParticipantController extends Controller{
 
         // Vérifier si l'utilisateur a déjà une participation en cours
         $existingParticipation = $quiz->getUserParticipation(Auth::id());
-        
+
         if ($existingParticipation) {
-            // Rediriger vers la participation existante
+            // Si la participation est bloquee mais une reprise est autorisee,
+            // chercher la nouvelle tentative deja creee
+            if ($existingParticipation->cheating_detected) {
+                $newAttempt = \App\Models\Participation::where('quiz_id', $quiz->id)
+                    ->where('user_id', Auth::id())
+                    ->where('repass_authorized', true)
+                    ->where('status', 'in_progress')
+                    ->whereNull('started_at')
+                    ->latest()
+                    ->first();
+
+                if ($newAttempt) {
+                    // Demarrer la nouvelle tentative
+                    $newAttempt->update(['started_at' => Carbon::now()]);
+                    return redirect()->route('participant.quizzes.take', [
+                        'quiz'          => $quiz,
+                        'participation' => $newAttempt,
+                    ]);
+                }
+                // Pas de reprise autorisee : rediriger vers le resultat
+                return redirect()->route('participant.quizzes.result', [
+                    'quiz'          => $quiz,
+                    'participation' => $existingParticipation,
+                ])->with('error', 'Votre copie a ete bloquee. Contactez votre evaluateur.');
+            }
+
+            // Rediriger vers la participation existante en cours
             return redirect()->route('participant.quizzes.take', [
-                'quiz' => $quiz,
-                'participation' => $existingParticipation
+                'quiz'          => $quiz,
+                'participation' => $existingParticipation,
             ]);
         }
 
@@ -300,6 +326,18 @@ class ParticipantController extends Controller{
         $maxViolations = $quiz->max_violations ?? 3;
 
         $participation->violations = $newViolations;
+
+        // Logger la violation
+        $description = \App\Models\ViolationLog::describe($reason ?? 'unknown');
+        $isFatal     = $newViolations >= $maxViolations;
+
+        \App\Models\ViolationLog::create([
+            'participation_id' => $participation->id,
+            'reason'           => $reason ?? 'unknown',
+            'description'      => $description,
+            'violation_number' => $newViolations,
+            'is_fatal'         => $isFatal,
+        ]);
 
         // Blocage si seuil atteint
         if ($newViolations >= $maxViolations) {
