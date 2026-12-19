@@ -257,6 +257,22 @@ class QuizInvitationController extends Controller
     // Vérification propriétaire
     // ──────────────────────────────────────────────
     private function authorizeOwner(Quiz $quiz): void  {
+
+        $user = Auth::user();
+
+        // Le créateur a toujours accès
+        if ($quiz->user_id === $user->id) {
+            return;
+        }
+
+        if ($quiz->visibility === 'draft') {
+            abort(403, 'Cette évaluation n\'exite plus.');
+        }
+
+        if ($quiz->visibility === 'private' && ! $quiz->userIsInvited($user)) {
+            abort(403, 'Vous n\'avez pas été invité(e) à cette évaluation.');
+        }
+
         if ($quiz->user_id !== auth()->id()) {
             abort(403, "Vous n'êtes pas le propriétaire de cette évaluation.");
         }

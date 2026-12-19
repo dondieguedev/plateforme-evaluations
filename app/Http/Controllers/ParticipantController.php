@@ -504,8 +504,7 @@ class ParticipantController extends Controller{
      * - public  → accès libre
      * - private → accès uniquement si invité
      */
-    private function checkAccess(Quiz $quiz): void
-    {
+    private function checkAccess(Quiz $quiz): void  {
         $user = Auth::user();
 
         // Le créateur a toujours accès
