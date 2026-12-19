@@ -234,10 +234,24 @@
 
             {{-- Header --}}
             <div class="login-header">
+                {{-- Stocker le token d'invitation en session si présent dans l'URL --}}
+                @if(request('invitation'))
+                    @php session(['invitation_token' => request('invitation')]); @endphp
+                @endif
                 <img src="{{ asset('evalpro.png') }}" alt="Logo EvalPro - Plateforme d'évaluation" class="login-logo">
                 <div class="login-title">EvalPro</div>
                 <div class="login-subtitle">Plateforme d'évaluation</div>
-                <p class="login-tagline">Connectez-vous pour accéder à la plateforme</p>
+                @if(request('invitation'))
+                    <div class="mt-2 py-2 px-3 rounded"
+                         style="background:var(--brand-tint);border:1px solid var(--brand-tint-strong);">
+                        <small style="color:var(--brand-dark);font-weight:600;">
+                            <i class="bi bi-envelope-check me-1"></i>
+                            Invitation reçue - Connectez-vous pour accéder à l'évaluation
+                        </small>
+                    </div>
+                @else
+                    <p class="login-tagline">Connectez-vous pour accéder à la plateforme</p>
+                @endif
             </div>
 
             {{-- Corps --}}

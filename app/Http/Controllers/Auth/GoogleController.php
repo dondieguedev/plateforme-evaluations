@@ -57,11 +57,30 @@ class GoogleController extends Controller
 
         request()->session()->regenerate();
 
-        // Lier les invitations en attente pour cet email
+        // Lier les invitations en attente pour cet email et détecter le quiz cible
+        $redirectUrl = null;
+
         \App\Models\QuizInvitation::where('email', $user->email)
             ->whereNull('accepted_at')
-            ->each(fn ($inv) => $inv->accept($user));
+            ->each(function ($inv) use (&$redirectUrl) {
+                $inv->accept(Auth::user());
+                // Si un token d'invitation est en session, utiliser ce quiz comme cible
+                if (session('invitation_token') === $inv->token) {
+                    $redirectUrl = route('participant.quizzes.show', $inv->quiz_id);
+                }
+            });
 
-        return redirect()->intended(route('dashboard'));
+        // Fallback : token en session mais invitation déjà acceptée
+        if (!$redirectUrl && session('invitation_token')) {
+            $inv = \App\Models\QuizInvitation::where('token', session('invitation_token'))->first();
+            if ($inv) {
+                $redirectUrl = route('participant.quizzes.show', $inv->quiz_id);
+            }
+        }
+
+        // Nettoyer le token de session
+        request()->session()->forget('invitation_token');
+
+        return redirect($redirectUrl ?? route('dashboard'));
     }
 }

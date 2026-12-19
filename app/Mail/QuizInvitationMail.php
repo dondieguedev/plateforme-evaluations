@@ -28,12 +28,16 @@ class QuizInvitationMail extends Mailable
 
     public function content(): Content
     {
+        // Le lien embarque le token de l'invitation pour rediriger directement
+        // vers le quiz apres connexion Google
+        $loginUrl = route('login', ['invitation' => $this->invitation->token]);
+
         return new Content(
             markdown: 'emails.quiz-invitation',
             with: [
                 'quiz'       => $this->quiz,
                 'invitation' => $this->invitation,
-                'loginUrl'   => route('login'),
+                'loginUrl'   => $loginUrl,
             ],
         );
     }

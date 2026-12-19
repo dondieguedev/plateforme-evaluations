@@ -290,16 +290,19 @@ body { background: var(--neutral-surface); }
         </div>
         <div style="padding:2rem;">
             <ul style="list-style:none;padding:0;margin:0 0 1.5rem;">
-                @foreach([
-                    ['bi-wifi','Vérifiez que votre connexion Internet est stable et rapide.'],
-                    ['bi-layout-text-window-reverse','Une seule question s\'affiche à la fois. Pas de retour en arrière possible.'],
-                    @if($quiz->exam_mode)
-                    ['bi-fullscreen','L\'évaluation passe en plein écran obligatoire.'],
-                    ['bi-camera-video','La caméra, le microphone et l\'écran seront enregistrés en continu.'],
-                    ['bi-eye-slash','Ne quittez JAMAIS cet écran. '.($quiz->max_violations ?? 3).' violation(s) = blocage automatique.'],
-                    @endif
-                    ['bi-clock','Le chronomètre démarre dès que vous cliquez sur Démarrer.'],
-                ] as [$icon, $text])
+                @php
+                    $rules = [
+                        ['bi-wifi', 'Vérifiez que votre connexion Internet est stable et rapide.'],
+                        ['bi-layout-text-window-reverse', 'Une seule question s\'affiche à la fois. Pas de retour en arrière possible.'],
+                    ];
+                    if ($quiz->exam_mode) {
+                        $rules[] = ['bi-fullscreen', 'L\'évaluation passe en plein écran obligatoire.'];
+                        $rules[] = ['bi-camera-video', 'La caméra, le microphone et l\'écran seront enregistrés en continu.'];
+                        $rules[] = ['bi-eye-slash', 'Ne quittez JAMAIS cet écran. '.($quiz->max_violations ?? 3).' violation(s) = blocage automatique.'];
+                    }
+                    $rules[] = ['bi-clock', 'Le chronomètre démarre dès que vous cliquez sur Démarrer.'];
+                @endphp
+                @foreach($rules as [$icon, $text])
                 <li style="display:flex;align-items:flex-start;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--neutral-border);">
                     <i class="bi {{ $icon }} flex-shrink-0 mt-1" style="color:var(--brand);font-size:1.1rem;"></i>
                     <span style="font-size:.95rem;color:var(--neutral-text);">{{ $text }}</span>
