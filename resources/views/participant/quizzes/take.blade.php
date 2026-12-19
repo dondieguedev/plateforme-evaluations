@@ -377,6 +377,16 @@ body { background: var(--neutral-surface); }
             <div class="question-body">
                 <p class="question-text">{{ $question->question_text }}</p>
 
+                {{-- Image illustrative --}}
+                @if($question->image_path)
+                    <div class="mb-4">
+                        <img src="{{ Storage::url($question->image_path) }}"
+                             alt="Image de la question"
+                             style="max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--neutral-border);display:block;"
+                             loading="lazy">
+                    </div>
+                @endif
+
                 {{-- QCM - une réponse --}}
                 @if($question->type === 'multiple_choice')
                     @foreach($question->options ?? [] as $optIdx => $option)

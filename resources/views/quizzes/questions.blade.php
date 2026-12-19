@@ -71,6 +71,13 @@
                                         </div>
                                         <div class="flex-grow-1">
                                             <h6 class="fw-semibold mb-1">{{ $question->question_text }}</h6>
+                                            @if($question->image_path)
+                                                <div class="mt-1 mb-2">
+                                                    <img src="{{ Storage::url($question->image_path) }}"
+                                                         alt="Image"
+                                                         style="max-height:60px;max-width:200px;border-radius:6px;border:1px solid var(--neutral-border);">
+                                                </div>
+                                            @endif
                                             <div class="d-flex align-items-center flex-wrap gap-2 mt-2">
                                                 <span class="badge
                                                     @if($question->type === 'multiple_choice') bg-primary

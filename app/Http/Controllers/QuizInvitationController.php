@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
 
-class QuizInvitationController extends Controller
-{
+class QuizInvitationController extends Controller{
     // ──────────────────────────────────────────────
     // Page de gestion des invitations d'un quiz
     // ──────────────────────────────────────────────
@@ -257,6 +257,8 @@ class QuizInvitationController extends Controller
     // Vérification propriétaire
     // ──────────────────────────────────────────────
     private function authorizeOwner(Quiz $quiz): void  {
+        
+        $user = Auth::user();
 
         $user = Auth::user();
 
@@ -266,15 +268,11 @@ class QuizInvitationController extends Controller
         }
 
         if ($quiz->visibility === 'draft') {
-            abort(403, 'Cette évaluation n\'exite plus.');
+            abort(403, 'Cette évaluation n\'est pas encore disponible.');
         }
 
         if ($quiz->visibility === 'private' && ! $quiz->userIsInvited($user)) {
             abort(403, 'Vous n\'avez pas été invité(e) à cette évaluation.');
-        }
-
-        if ($quiz->user_id !== auth()->id()) {
-            abort(403, "Vous n'êtes pas le propriétaire de cette évaluation.");
         }
     }
 }

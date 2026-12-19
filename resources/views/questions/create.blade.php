@@ -33,7 +33,7 @@
                         </a>
                     </div>
 
-                    <form method="POST" action="{{ route('questions.store', $quiz) }}" id="question-form">
+                    <form method="POST" action="{{ route('questions.store', $quiz) }}" id="question-form" enctype="multipart/form-data">
                         @csrf
 
                         <!-- Type de question -->
@@ -78,6 +78,39 @@
                         <div class="mb-4">
                             <label for="question_text" class="form-label fw-semibold">
                                 <i class="bi bi-chat-square-text me-1"></i>Question *
+                            </label>
+                            <textarea name="question_text"
+                                      id="question_text"
+                                      rows="3"
+                                      class="form-control @error('question_text') is-invalid @enderror"
+                                      required>{{ old('question_text') }}</textarea>
+                            @error('question_text')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <!-- Image de la question (optionnel) -->
+                        <div class="mb-4">
+                            <label for="image" class="form-label fw-semibold">
+                                <i class="bi bi-image me-1"></i>Image illustrative (optionnel)
+                            </label>
+                            <input type="file"
+                                   name="image"
+                                   id="image"
+                                   class="form-control @error('image') is-invalid @enderror"
+                                   accept="image/jpeg,image/png,image/gif,image/webp">
+                            @error('image')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text">JPEG, PNG, GIF, WebP - 5 Mo max. L'image s'affichera au-dessus de la question pendant la composition.</div>
+                            <div id="image-preview" class="mt-2" style="display:none;">
+                                <img id="preview-img" src="" alt="Aperçu"
+                                     style="max-height:200px;max-width:100%;border-radius:8px;border:1px solid var(--neutral-border);">
+                                <button type="button" class="btn btn-sm btn-outline-secondary ms-2" onclick="clearImage()">
+                                    <i class="bi bi-x me-1"></i>Supprimer
+                                </button>
+                            </div>
+                        </div>
                             </label>
                             <textarea name="question_text" 
                                       id="question_text" 
@@ -234,6 +267,22 @@
 
 @push('scripts')
 <script>
+    // ── Prévisualisation image ──
+    document.getElementById('image')?.addEventListener('change', function() {
+        const preview = document.getElementById('image-preview');
+        const img     = document.getElementById('preview-img');
+        if (this.files && this.files[0]) {
+            img.src = URL.createObjectURL(this.files[0]);
+            preview.style.display = 'block';
+        }
+    });
+    function clearImage() {
+        const input   = document.getElementById('image');
+        const preview = document.getElementById('image-preview');
+        if (input) input.value = '';
+        if (preview) preview.style.display = 'none';
+    }
+
     // Fonction pour mettre à jour les sections visibles
     function updateSections() {
         const selectedType = document.querySelector('input[name="type"]:checked').value;

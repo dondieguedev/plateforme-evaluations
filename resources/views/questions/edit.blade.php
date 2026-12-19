@@ -33,7 +33,7 @@
                         </a>
                     </div>
 
-                    <form method="POST" action="{{ route('questions.update', [$quiz, $question]) }}" id="question-form">
+                    <form method="POST" action="{{ route('questions.update', [$quiz, $question]) }}" id="question-form" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
 
@@ -75,18 +75,55 @@
                         </div>
 
                         <!-- Texte de la question -->
+                        <!-- Texte -->
                         <div class="mb-4">
                             <label for="question_text" class="form-label fw-semibold">
                                 <i class="bi bi-chat-square-text me-1"></i>Question *
                             </label>
-                            <textarea name="question_text" 
-                                      id="question_text" 
+                            <textarea name="question_text"
+                                      id="question_text"
                                       rows="3"
                                       class="form-control @error('question_text') is-invalid @enderror"
                                       required>{{ old('question_text', $question->question_text) }}</textarea>
                             @error('question_text')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                        </div>
+
+                        <!-- Image illustrative -->
+                        <div class="mb-4">
+                            <label for="image" class="form-label fw-semibold">
+                                <i class="bi bi-image me-1"></i>Image illustrative (optionnel)
+                            </label>
+
+                            @if($question->image_path)
+                                <div class="mb-2">
+                                    <img src="{{ Storage::url($question->image_path) }}"
+                                         alt="Image actuelle"
+                                         style="max-height:180px;max-width:100%;border-radius:8px;border:1px solid var(--neutral-border);">
+                                    <div class="form-check mt-2">
+                                        <input class="form-check-input" type="checkbox"
+                                               name="remove_image" id="remove_image" value="1">
+                                        <label class="form-check-label text-muted small" for="remove_image">
+                                            Supprimer l'image actuelle
+                                        </label>
+                                    </div>
+                                </div>
+                            @endif
+
+                            <input type="file"
+                                   name="image"
+                                   id="image"
+                                   class="form-control @error('image') is-invalid @enderror"
+                                   accept="image/jpeg,image/png,image/gif,image/webp">
+                            @error('image')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text">JPEG, PNG, GIF, WebP - 5 Mo max. Laissez vide pour conserver l'image actuelle.</div>
+                            <div id="image-preview" class="mt-2" style="display:none;">
+                                <img id="preview-img" src="" alt="Aperçu"
+                                     style="max-height:200px;max-width:100%;border-radius:8px;border:1px solid var(--neutral-border);">
+                            </div>
                         </div>
 
                         <!-- Points -->
@@ -270,6 +307,15 @@
 
 @push('scripts')
 <script>
+    // ── Prévisualisation image ──
+    document.getElementById('image')?.addEventListener('change', function() {
+        const preview = document.getElementById('image-preview');
+        const img     = document.getElementById('preview-img');
+        if (this.files && this.files[0]) {
+            img.src = URL.createObjectURL(this.files[0]);
+            preview.style.display = 'block';
+        }
+    });
     // Fonction pour mettre à jour les sections visibles
     function updateSections() {
         const selectedType = document.querySelector('input[name="type"]:checked').value;

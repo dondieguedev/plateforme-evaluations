@@ -13,6 +13,7 @@ class Question extends Model
         'quiz_id',
         'type',
         'question_text',
+        'image_path',
         'points',
         'options',
         'correct_answer',
