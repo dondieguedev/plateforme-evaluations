@@ -7,7 +7,12 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="mb-0">Correction de {{ $participation->user->name ?? 'Utilisateur' }}</h2>
-            <p class="text-muted mb-0">{{ $quiz->title }} - Score: {{ $participation->score ?? 0 }}%</p>
+            <p class="text-muted mb-0">
+                {{ $quiz->title }} -
+                Note : <strong>{{ $pointsEarned }}/{{ $pointsTotal }}</strong>
+                &nbsp;|&nbsp;
+                Score : <strong>{{ $scorePercent }}%</strong>
+            </p>
         </div>
         <div>
             <a href="{{ route('quizzes.participations', $quiz) }}" class="btn btn-outline-secondary me-2">
@@ -73,8 +78,9 @@
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Réponses aux questions</h5>
             <div class="small text-muted">
-                Score total: <strong>{{ $participation->answers->sum('score') }}</strong> / 
-                {{ $quiz->questions->sum('points') }} points
+                Note : <strong>{{ $pointsEarned }}/{{ $pointsTotal }} points</strong>
+                &nbsp;|&nbsp;
+                Score : <strong>{{ $scorePercent }}%</strong>
             </div>
         </div>
         <div class="card-body">

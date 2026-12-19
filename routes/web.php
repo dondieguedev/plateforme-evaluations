@@ -55,8 +55,9 @@ Route::middleware('auth')->group(function () {
             Route::post('/submit', [ParticipantController::class, 'submit'])->name('quizzes.submit');
             Route::post('/finish', [ParticipantController::class, 'finish'])->name('quizzes.finish');
             Route::get('/result', [ParticipantController::class, 'result'])->name('quizzes.result');
-            // Signalement violation anti-triche (appel AJAX depuis le navigateur)
             Route::post('/violation', [ParticipantController::class, 'reportViolation'])->name('quizzes.violation');
+            // Upload chunk media (caméra / écran / audio)
+            Route::post('/media', [ParticipantController::class, 'uploadMedia'])->name('quizzes.media');
         });
     });
 

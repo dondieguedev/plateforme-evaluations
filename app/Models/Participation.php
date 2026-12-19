@@ -17,6 +17,8 @@ class Participation extends Model
         'completed_at',
         'status',
         'score',
+        'points_earned',
+        'points_total',
         'violations',
         'cheating_detected',
         'blocked_at',

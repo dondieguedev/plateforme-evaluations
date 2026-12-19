@@ -169,19 +169,35 @@ class QuizController extends Controller
      */
     public function showParticipation(Quiz $quiz, Participation $participation)
     {
-        // $this->authorize('view', $quiz);
-        
-        // Charger les questions du quiz
-        $questions = $quiz->questions;
-        
-        // Charger les réponses de cette participation
-        $answers = $participation->answers;
-        
+        $questions = $quiz->questions()->get();
+
+        // Charger les réponses avec le décodage JSON de answer_content
+        $answers = $participation->answers()
+            ->with('question')
+            ->get()
+            ->map(function ($answer) {
+                // Décoder answer_content si c'est une chaîne JSON
+                if (is_string($answer->answer_content)) {
+                    $decoded = json_decode($answer->answer_content, true);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        $answer->answer_content = $decoded;
+                    }
+                }
+                return $answer;
+            });
+
+        $pointsEarned = $answers->sum('score');
+        $pointsTotal  = $questions->sum('points');
+        $scorePercent = $pointsTotal > 0 ? round(($pointsEarned / $pointsTotal) * 100, 1) : 0;
+
         return view('quizzes.participation-details', compact(
-            'quiz', 
-            'participation', 
-            'questions', 
-            'answers'
+            'quiz',
+            'participation',
+            'questions',
+            'answers',
+            'pointsEarned',
+            'pointsTotal',
+            'scorePercent',
         ));
     }
 
@@ -300,18 +316,24 @@ class QuizController extends Controller
 
     /**
      * Recalculer le score total d'une participation
+     * Note = points_obtenus / points_total  ex: 14/20
+     * Score = note * 100 / points_total      ex: 70%
      */
     private function calculateParticipationScore(Participation $participation)
     {
-        $totalScore = $participation->answers()->sum('score');
-        $maxPossibleScore = $participation->quiz->questions()->sum('points');
-        
-        $finalScore = $maxPossibleScore > 0 ? ($totalScore / $maxPossibleScore) * 100 : 0;
-        
+        $pointsEarned = $participation->answers()->sum('score');
+        $pointsTotal  = $participation->quiz->questions()->sum('points');
+
+        $scorePercent = $pointsTotal > 0
+            ? round(($pointsEarned / $pointsTotal) * 100, 2)
+            : 0;
+
         $participation->update([
-            'score' => round($finalScore, 2),
+            'points_earned' => round($pointsEarned, 2),
+            'points_total'  => $pointsTotal,
+            'score'         => $scorePercent,
         ]);
-        
-        return $finalScore;
+
+        return $scorePercent;
     }
 }

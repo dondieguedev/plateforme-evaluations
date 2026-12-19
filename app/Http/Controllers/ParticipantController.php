@@ -247,6 +247,41 @@ class ParticipantController extends Controller{
     }
 
     /**
+     * Recevoir un chunk vidéo/audio du navigateur et le stocker
+     */
+    public function uploadMedia(Request $request, Quiz $quiz, Participation $participation)
+    {
+        if ($participation->user_id !== Auth::id() || $participation->quiz_id !== $quiz->id) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        $request->validate([
+            'chunk' => 'required|file|max:51200', // 50 Mo max par chunk
+            'type'  => 'required|in:camera,screen,audio',
+        ]);
+
+        $type = $request->input('type');
+        $file = $request->file('chunk');
+        $ext  = $file->getClientOriginalExtension() ?: 'webm';
+
+        $path = $file->storeAs(
+            "media/{$participation->id}/{$type}",
+            now()->format('His_') . uniqid() . '.' . $ext,
+            'local'
+        );
+
+        \App\Models\MediaStream::create([
+            'participation_id' => $participation->id,
+            'type'             => $type,
+            'path'             => $path,
+            'mime'             => $file->getMimeType(),
+            'size'             => $file->getSize(),
+        ]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
      * Signaler une violation anti-triche depuis le navigateur (AJAX)
      */
     public function reportViolation(Request $request, Quiz $quiz, Participation $participation)
@@ -379,37 +414,50 @@ class ParticipantController extends Controller{
     }
 
     /**
-     * Correction automatique pour les QCM
+     * Correction automatique pour les QCM + calcul note correcte
+     * Note = points_obtenus / points_total (ex: 14/20)
+     * Score = note * 100 / points_total (ex: 70%)
      */
     private function autoGrade(Participation $participation)
     {
-        $totalScore = 0;
+        $pointsEarned = 0;
         $answers = $participation->answers()->with('question')->get();
 
         foreach ($answers as $answer) {
             $question = $answer->question;
-            
+            if (!$question) continue;
+
             if ($question->type === 'multiple_choice') {
                 if ($answer->answer_content == $question->correct_answer) {
                     $answer->update(['score' => $question->points]);
-                    $totalScore += $question->points;
+                    $pointsEarned += $question->points;
+                } else {
+                    $answer->update(['score' => 0]);
                 }
             } elseif ($question->type === 'multiple_answer') {
-                $userAnswers = (array) $answer->answer_content;
+                $userAnswers    = (array) $answer->answer_content;
                 $correctAnswers = (array) $question->correct_answer;
-                
                 sort($userAnswers);
                 sort($correctAnswers);
-                
                 if ($userAnswers == $correctAnswers) {
                     $answer->update(['score' => $question->points]);
-                    $totalScore += $question->points;
+                    $pointsEarned += $question->points;
+                } else {
+                    $answer->update(['score' => 0]);
                 }
             }
         }
 
-        // Mettre à jour le score total
-        $participation->update(['score' => $totalScore]);
+        $pointsTotal  = $participation->quiz->questions()->sum('points');
+        $scorePercent = $pointsTotal > 0
+            ? round(($pointsEarned / $pointsTotal) * 100, 2)
+            : 0;
+
+        $participation->update([
+            'points_earned' => round($pointsEarned, 2),
+            'points_total'  => $pointsTotal,
+            'score'         => $scorePercent,
+        ]);
     }
 
     /**
