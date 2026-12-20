@@ -23,16 +23,18 @@ class Quiz extends Model
         'zero_on_cheat',
         'exam_mode',
         'max_violations',
+        'randomize_questions',
     ];
 
     protected $casts = [
-        'is_published'  => 'boolean',
-        'is_locked'     => 'boolean',
-        'auto_grade'    => 'boolean',
-        'zero_on_cheat' => 'boolean',
-        'exam_mode'     => 'boolean',
-        'starts_at'     => 'datetime',
-        'ends_at'       => 'datetime',
+        'is_published'        => 'boolean',
+        'is_locked'           => 'boolean',
+        'auto_grade'          => 'boolean',
+        'zero_on_cheat'       => 'boolean',
+        'exam_mode'           => 'boolean',
+        'randomize_questions' => 'boolean',
+        'starts_at'           => 'datetime',
+        'ends_at'             => 'datetime',
     ];
 
     public function user()

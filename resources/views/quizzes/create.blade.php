@@ -221,7 +221,7 @@
                                     </label>
                                 </div>
 
-                                <div class="d-flex align-items-start gap-3 p-3 border rounded" id="zero_on_cheat_row">
+                                <div class="d-flex align-items-start gap-3 p-3 border rounded">
                                     <input class="form-check-input mt-1 flex-shrink-0"
                                            type="checkbox" name="zero_on_cheat" id="zero_on_cheat" value="1"
                                            {{ old('zero_on_cheat') ? 'checked' : '' }}>
@@ -231,6 +231,20 @@
                                         </div>
                                         <div class="text-muted small">
                                             Si le seuil de violations est atteint, la note finale est automatiquement mise à 0.
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-3 p-3 border rounded">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="checkbox" name="randomize_questions" id="randomize_questions" value="1"
+                                           {{ old('randomize_questions') ? 'checked' : '' }}>
+                                    <label for="randomize_questions" class="mb-0" style="cursor:pointer;">
+                                        <div class="fw-semibold">
+                                            <i class="bi bi-shuffle me-2" style="color:var(--brand);"></i>Questions aléatoires
+                                        </div>
+                                        <div class="text-muted small">
+                                            Les questions s'affichent dans un ordre aléatoire différent pour chaque apprenant. L'ordre est fixé dès le démarrage et ne change pas si l'apprenant reprend.
                                         </div>
                                     </label>
                                 </div>

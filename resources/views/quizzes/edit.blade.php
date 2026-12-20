@@ -273,6 +273,20 @@
                                         </div>
                                     </label>
                                 </div>
+
+                                <div class="d-flex align-items-start gap-3 p-3 border rounded">
+                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                           type="checkbox" name="randomize_questions" id="randomize_questions" value="1"
+                                           {{ old('randomize_questions', $quiz->randomize_questions) ? 'checked' : '' }}>
+                                    <label for="randomize_questions" class="mb-0" style="cursor:pointer;">
+                                        <div class="fw-semibold">
+                                            <i class="bi bi-shuffle me-2" style="color:var(--brand);"></i>Questions aléatoires
+                                        </div>
+                                        <div class="text-muted small">
+                                            Les questions s'affichent dans un ordre aléatoire différent pour chaque apprenant. L'ordre est fixé dès le démarrage et ne change pas si l'apprenant reprend.
+                                        </div>
+                                    </label>
+                                </div>
                                 <div class="p-3 border rounded">
                                     <label for="max_violations" class="form-label fw-semibold small mb-2">
                                         <i class="bi bi-exclamation-triangle me-1"></i>Violations tolérées avant blocage

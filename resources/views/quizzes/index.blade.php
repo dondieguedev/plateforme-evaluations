@@ -112,6 +112,11 @@
                                                 <i class="bi bi-calendar-range me-1"></i>Créneau défini
                                             </span>
                                         @endif
+                                        @if($quiz->randomize_questions)
+                                            <span class="badge d-block mt-1" style="background:var(--neutral-surface-alt);color:var(--neutral-text-soft);font-size:.7rem;">
+                                                <i class="bi bi-shuffle me-1"></i>Aléatoire
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="text-end">
                                         <div class="btn-group" role="group">

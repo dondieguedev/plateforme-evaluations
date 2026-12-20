@@ -23,6 +23,7 @@ class Participation extends Model
         'cheating_detected',
         'blocked_at',
         'attempt_number',
+        'question_order',
         'repass_authorized',
         'authorized_by',
         'authorized_at',
@@ -35,6 +36,7 @@ class Participation extends Model
         'authorized_at'     => 'datetime',
         'cheating_detected' => 'boolean',
         'repass_authorized' => 'boolean',
+        'question_order'    => 'array',
     ];
 
     // Événement de démarrage (boot)

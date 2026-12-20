@@ -155,10 +155,24 @@ class ParticipantController extends Controller{
         
         $remainingSeconds = $now->greaterThan($endTime) ? 0 : $now->diffInSeconds($endTime);
 
-        // Récupérer les questions avec les options
-        $questions = $quiz->questions()->with('answers', function ($query) use ($participation) {
+        // Récupérer les questions avec l'ordre aléatoire fixé pour cette tentative
+        $allQuestions = $quiz->questions()->with('answers', function ($query) use ($participation) {
             $query->where('participation_id', $participation->id);
         })->get();
+
+        if ($quiz->randomize_questions) {
+            if ($participation->question_order) {
+                // Ordre déjà défini pour cette tentative : on l'applique
+                $order = $participation->question_order;
+                $questions = $allQuestions->sortBy(fn($q) => array_search($q->id, $order))->values();
+            } else {
+                // Première fois : mélanger et sauvegarder l'ordre
+                $questions = $allQuestions->shuffle()->values();
+                $participation->update(['question_order' => $questions->pluck('id')->toArray()]);
+            }
+        } else {
+            $questions = $allQuestions;
+        }
 
         return view('participant.quizzes.take', compact('quiz', 'participation', 'questions', 'remainingSeconds'));
     }
