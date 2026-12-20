@@ -24,6 +24,8 @@ class Quiz extends Model
         'exam_mode',
         'max_violations',
         'randomize_questions',
+        'max_attempts',
+        'questions_per_attempt',
     ];
 
     protected $casts = [

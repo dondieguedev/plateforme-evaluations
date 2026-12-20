@@ -117,6 +117,18 @@ class ParticipantController extends Controller{
             ]);
         }
 
+        // Vérifier le nombre max de tentatives
+        if ($quiz->max_attempts !== null) {
+            $attemptsDone = \App\Models\Participation::where('quiz_id', $quiz->id)
+                ->where('user_id', Auth::id())
+                ->count();
+            if ($attemptsDone >= $quiz->max_attempts) {
+                return redirect()
+                    ->route('participant.quizzes.show', $quiz)
+                    ->with('error', 'Vous avez atteint le nombre maximum de tentatives autorisees ('.$quiz->max_attempts.').');
+            }
+        }
+
         // Créer une nouvelle participation
         $participation = Participation::create([
             'quiz_id' => $quiz->id,
@@ -162,16 +174,28 @@ class ParticipantController extends Controller{
 
         if ($quiz->randomize_questions) {
             if ($participation->question_order) {
-                // Ordre déjà défini pour cette tentative : on l'applique
+                // Ordre déjà fixé pour cette tentative — on l'applique
                 $order = $participation->question_order;
-                $questions = $allQuestions->sortBy(fn($q) => array_search($q->id, $order))->values();
+                $questions = $allQuestions
+                    ->filter(fn($q) => in_array($q->id, $order))
+                    ->sortBy(fn($q) => array_search($q->id, $order))
+                    ->values();
             } else {
-                // Première fois : mélanger et sauvegarder l'ordre
-                $questions = $allQuestions->shuffle()->values();
+                // Nouvelle tentative : mélanger et éventuellement tronquer
+                $shuffled = $allQuestions->shuffle();
+                $limit = $quiz->questions_per_attempt;
+                if ($limit && $limit < $shuffled->count()) {
+                    $shuffled = $shuffled->take($limit)->values();
+                }
+                $questions = $shuffled->values();
                 $participation->update(['question_order' => $questions->pluck('id')->toArray()]);
             }
         } else {
-            $questions = $allQuestions;
+            // Ordre fixe — on applique éventuellement la limite
+            $limit = $quiz->questions_per_attempt;
+            $questions = ($limit && $limit < $allQuestions->count())
+                ? $allQuestions->take($limit)->values()
+                : $allQuestions;
         }
 
         return view('participant.quizzes.take', compact('quiz', 'participation', 'questions', 'remainingSeconds'));

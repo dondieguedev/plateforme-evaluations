@@ -48,26 +48,30 @@ class QuizController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title'           => 'required|string|max:255',
-            'description'     => 'nullable|string',
-            'duration'        => 'required|integer|min:1',
-            'visibility'      => 'required|in:draft,public,private',
-            'starts_at'       => 'nullable|date',
-            'ends_at'         => 'nullable|date|after_or_equal:starts_at',
-            'auto_grade'          => 'nullable',
-            'exam_mode'           => 'nullable',
-            'zero_on_cheat'       => 'nullable',
-            'max_violations'      => 'nullable|integer|min:1|max:10',
-            'randomize_questions' => 'nullable',
+            'title'                => 'required|string|max:255',
+            'description'          => 'nullable|string',
+            'duration'             => 'required|integer|min:1',
+            'visibility'           => 'required|in:draft,public,private',
+            'starts_at'            => 'nullable|date',
+            'ends_at'              => 'nullable|date|after_or_equal:starts_at',
+            'auto_grade'           => 'nullable',
+            'exam_mode'            => 'nullable',
+            'zero_on_cheat'        => 'nullable',
+            'max_violations'       => 'nullable|integer|min:1|max:10',
+            'randomize_questions'  => 'nullable',
+            'max_attempts'         => 'nullable|integer|min:1|max:20',
+            'questions_per_attempt'=> 'nullable|integer|min:1',
         ]);
 
-        $validated['user_id']              = auth()->id();
-        $validated['is_published']         = $validated['visibility'] !== 'draft';
-        $validated['auto_grade']           = $request->boolean('auto_grade');
-        $validated['exam_mode']            = $request->boolean('exam_mode');
-        $validated['zero_on_cheat']        = $request->boolean('zero_on_cheat');
-        $validated['max_violations']       = (int) ($request->input('max_violations', 3));
-        $validated['randomize_questions']  = $request->boolean('randomize_questions');
+        $validated['user_id']               = auth()->id();
+        $validated['is_published']          = $validated['visibility'] !== 'draft';
+        $validated['auto_grade']            = $request->boolean('auto_grade');
+        $validated['exam_mode']             = $request->boolean('exam_mode');
+        $validated['zero_on_cheat']         = $request->boolean('zero_on_cheat');
+        $validated['max_violations']        = (int) ($request->input('max_violations', 3));
+        $validated['randomize_questions']   = $request->boolean('randomize_questions');
+        $validated['max_attempts']          = $request->filled('max_attempts') ? (int)$request->input('max_attempts') : null;
+        $validated['questions_per_attempt'] = $request->filled('questions_per_attempt') ? (int)$request->input('questions_per_attempt') : null;
 
         Quiz::create($validated);
 
@@ -101,29 +105,33 @@ class QuizController extends Controller
     public function update(Request $request, Quiz $quiz)
     {
         $validated = $request->validate([
-            'title'          => 'required|string|max:255',
-            'description'    => 'nullable|string',
-            'duration'       => 'required|integer|min:1',
-            'visibility'     => 'required|in:draft,public,private',
-            'starts_at'      => 'nullable|date',
-            'ends_at'        => 'nullable|date|after_or_equal:starts_at',
-            'auto_grade'          => 'nullable',
-            'exam_mode'           => 'nullable',
-            'zero_on_cheat'       => 'nullable',
-            'max_violations'      => 'nullable|integer|min:1|max:10',
-            'randomize_questions' => 'nullable',
+            'title'                => 'required|string|max:255',
+            'description'          => 'nullable|string',
+            'duration'             => 'required|integer|min:1',
+            'visibility'           => 'required|in:draft,public,private',
+            'starts_at'            => 'nullable|date',
+            'ends_at'              => 'nullable|date|after_or_equal:starts_at',
+            'auto_grade'           => 'nullable',
+            'exam_mode'            => 'nullable',
+            'zero_on_cheat'        => 'nullable',
+            'max_violations'       => 'nullable|integer|min:1|max:10',
+            'randomize_questions'  => 'nullable',
+            'max_attempts'         => 'nullable|integer|min:1|max:20',
+            'questions_per_attempt'=> 'nullable|integer|min:1',
         ]);
 
-        $validated['is_published']         = $validated['visibility'] !== 'draft';
-        $validated['auto_grade']           = $request->boolean('auto_grade');
-        $validated['exam_mode']            = $request->boolean('exam_mode');
-        $validated['zero_on_cheat']        = $request->boolean('zero_on_cheat');
-        $validated['max_violations']       = (int) ($request->input('max_violations', 3));
-        $validated['randomize_questions']  = $request->boolean('randomize_questions');
+        $validated['is_published']          = $validated['visibility'] !== 'draft';
+        $validated['auto_grade']            = $request->boolean('auto_grade');
+        $validated['exam_mode']             = $request->boolean('exam_mode');
+        $validated['zero_on_cheat']         = $request->boolean('zero_on_cheat');
+        $validated['max_violations']        = (int) ($request->input('max_violations', 3));
+        $validated['randomize_questions']   = $request->boolean('randomize_questions');
+        $validated['max_attempts']          = $request->filled('max_attempts') ? (int)$request->input('max_attempts') : null;
+        $validated['questions_per_attempt'] = $request->filled('questions_per_attempt') ? (int)$request->input('questions_per_attempt') : null;
 
         $quiz->update($validated);
 
-        return redirect()->route('quizzes.index')
+        return redirect()->route('quizzes.edit', $quiz)
             ->with('success', 'Évaluation mise à jour avec succès.');
     }
 

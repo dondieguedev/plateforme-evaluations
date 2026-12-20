@@ -283,9 +283,45 @@
                                             <i class="bi bi-shuffle me-2" style="color:var(--brand);"></i>Questions aléatoires
                                         </div>
                                         <div class="text-muted small">
-                                            Les questions s'affichent dans un ordre aléatoire différent pour chaque apprenant. L'ordre est fixé dès le démarrage et ne change pas si l'apprenant reprend.
+                                            Ordre différent à chaque tentative. Une question n'apparait qu'une seule fois par tentative.
                                         </div>
                                     </label>
+                                </div>
+
+                                {{-- Nombre de tentatives --}}
+                                <div class="p-3 border rounded">
+                                    <label for="max_attempts" class="form-label fw-semibold small mb-2">
+                                        <i class="bi bi-arrow-repeat me-1"></i>Nombre max de tentatives par apprenant
+                                    </label>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <input type="number" name="max_attempts" id="max_attempts"
+                                               class="form-control" style="max-width:120px;"
+                                               min="1" max="20"
+                                               value="{{ old('max_attempts', $quiz->max_attempts) }}"
+                                               placeholder="Illimité">
+                                        <span class="text-muted small">Vide = illimitées</span>
+                                    </div>
+                                    @error('max_attempts')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                {{-- Questions par tentative --}}
+                                <div class="p-3 border rounded">
+                                    <label for="questions_per_attempt" class="form-label fw-semibold small mb-2">
+                                        <i class="bi bi-list-ol me-1"></i>Nombre de questions par tentative
+                                    </label>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <input type="number" name="questions_per_attempt" id="questions_per_attempt"
+                                               class="form-control" style="max-width:120px;"
+                                               min="1"
+                                               value="{{ old('questions_per_attempt', $quiz->questions_per_attempt) }}"
+                                               placeholder="Toutes">
+                                        <span class="text-muted small">Vide = toutes. Ex: 20 tirées sur 50.</span>
+                                    </div>
+                                    @error('questions_per_attempt')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
                                 </div>
                                 <div class="p-3 border rounded">
                                     <label for="max_violations" class="form-label fw-semibold small mb-2">
