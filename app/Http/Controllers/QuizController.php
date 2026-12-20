@@ -342,12 +342,14 @@ class QuizController extends Controller
             ->where('user_id', $participation->user_id)
             ->max('attempt_number') ?? 1;
 
+        $newAttemptNumber = $lastAttempt + 1;
+
         \App\Models\Participation::create([
             'quiz_id'           => $quiz->id,
             'user_id'           => $participation->user_id,
             'started_at'        => null,
             'status'            => 'in_progress',
-            'attempt_number'    => $lastAttempt + 1,
+            'attempt_number'    => $newAttemptNumber,
             'repass_authorized' => true,
             'authorized_by'     => auth()->id(),
             'authorized_at'     => now(),
@@ -359,8 +361,24 @@ class QuizController extends Controller
             'authorized_at'     => now(),
         ]);
 
+        // Notifier l'apprenant par email
+        $student = $participation->user;
+        if ($student) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($student->email)
+                    ->send(new \App\Mail\NewAttemptAuthorizedMail(
+                        $quiz,
+                        $student,
+                        $newAttemptNumber,
+                        auth()->user()->name,
+                    ));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         return redirect()->route('quizzes.participations', $quiz)
-            ->with('success', 'Reprise autorisee pour l\'apprenant (tentative '.($lastAttempt + 1).').');
+            ->with('success', ($student?->name ?? 'L\'apprenant').' a été averti par email et peut effectuer la tentative '.$newAttemptNumber.'.');
     }
 
     /**

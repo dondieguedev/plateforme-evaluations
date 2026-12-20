@@ -31,6 +31,27 @@
                         <i class="bi bi-arrow-clockwise me-2"></i>Autoriser la reprise
                     </button>
                 </form>
+            @elseif(in_array($participation->status, ['completed','graded']) && !$participation->cheating_detected)
+                @php
+                    $attemptsDone = \App\Models\Participation::where('quiz_id', $quiz->id)
+                        ->where('user_id', $participation->user_id)
+                        ->count();
+                    $canAllowNewAttempt = !$quiz->max_attempts || $attemptsDone < $quiz->max_attempts;
+                @endphp
+                @if($canAllowNewAttempt)
+                    <form action="{{ route('quizzes.participation.authorize-repass', [$quiz, $participation]) }}"
+                          method="POST" class="d-inline"
+                          onsubmit="return confirm('Autoriser {{ $participation->user->name ?? \'cet apprenant\' }} à effectuer une nouvelle tentative ?')">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-plus-circle me-2"></i>Autoriser une nouvelle tentative
+                        </button>
+                    </form>
+                @else
+                    <span class="btn btn-outline-secondary disabled" title="Nombre max de tentatives atteint">
+                        <i class="bi bi-x-circle me-2"></i>Max tentatives atteint
+                    </span>
+                @endif
             @endif
             @if($participation->status !== 'graded')
                 <form action="{{ route('quizzes.participation.auto-correct', ['quiz' => $quiz, 'participation' => $participation]) }}"
