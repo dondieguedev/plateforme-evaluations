@@ -98,51 +98,98 @@ class QuizController extends Controller
         return view('quizzes.edit', compact('quiz'));
     }
 
-    /**
-     * Mettre à jour un quiz
-     * Accessible au createur ET aux collaborateurs
+        /**
+     * Règles de validation communes (création + modification)
      */
-    public function update(Request $request, Quiz $quiz)
+    private function rules(): array
     {
-        $validated = $request->validate([
-            'title'                => 'required|string|max:255',
-            'description'          => 'nullable|string',
-            'duration'             => 'required|integer|min:1',
-            'visibility'           => 'required|in:draft,public,private',
-            'starts_at'            => 'nullable|date',
-            'ends_at'              => 'nullable|date|after_or_equal:starts_at',
-            'auto_grade'           => 'nullable',
-            'exam_mode'            => 'nullable',
-            'zero_on_cheat'        => 'nullable',
-            'max_violations'       => 'nullable|integer|min:1|max:10',
-            'randomize_questions'  => 'nullable',
-            'max_attempts'         => 'nullable|integer|min:1|max:20',
-            'questions_per_attempt'=> 'nullable|integer|min:1',
-        ]);
+        return [
+            'title'                 => 'required|string|max:255',
+            'description'           => 'nullable|string',
+            'duration'              => 'required|integer|min:1|max:300',
+            'visibility'            => 'required|in:draft,public,private',
+            'starts_at'             => 'nullable|date',
+            'ends_at'               => 'nullable|date|after_or_equal:starts_at',
+            'auto_grade'            => 'nullable',
+            'exam_mode'             => 'nullable',
+            'zero_on_cheat'         => 'nullable',
+            'max_violations'        => 'nullable|integer|min:1|max:10',
+            'randomize_questions'   => 'nullable',
+            'max_attempts'          => 'nullable|integer|min:1|max:20',
+            'questions_per_attempt' => 'nullable|integer|min:1',
+        ];
+    }
 
+    /**
+     * Messages d'erreur clairs en français
+     */
+    private function messages(): array
+    {
+        return [
+            'title.required'                  => 'Le titre est obligatoire.',
+            'title.max'                       => 'Le titre ne doit pas dépasser 255 caractères.',
+            'duration.required'               => 'La durée est obligatoire.',
+            'duration.integer'                => 'La durée doit être un nombre entier de minutes.',
+            'duration.min'                    => 'La durée doit être d\'au moins 1 minute.',
+            'duration.max'                    => 'La durée ne peut pas dépasser 300 minutes.',
+            'visibility.required'             => 'Veuillez choisir une visibilité.',
+            'visibility.in'                   => 'La visibilité choisie est invalide.',
+            'starts_at.date'                  => 'La date de début de la fenêtre est invalide.',
+            'ends_at.date'                    => 'La date de fin de la fenêtre est invalide.',
+            'ends_at.after_or_equal'          => 'La fin de la fenêtre doit être postérieure ou égale au début.',
+            'max_violations.integer'          => 'Le nombre de violations tolérées doit être un entier.',
+            'max_violations.min'              => 'Le nombre de violations tolérées doit être d\'au moins 1.',
+            'max_violations.max'              => 'Le nombre de violations tolérées ne peut pas dépasser 10.',
+            'max_attempts.integer'            => 'Le nombre max de tentatives doit être un entier.',
+            'max_attempts.min'                => 'Le nombre max de tentatives doit être d\'au moins 1.',
+            'max_attempts.max'                => 'Le nombre max de tentatives ne peut pas dépasser 20.',
+            'questions_per_attempt.integer'   => 'Le nombre de questions par tentative doit être un entier.',
+            'questions_per_attempt.min'       => 'Le nombre de questions par tentative doit être d\'au moins 1.',
+        ];
+    }
+
+    /**
+     * Normaliser les données validées
+     */
+    private function normalize(Request $request, array $validated): array
+    {
         $validated['is_published']          = $validated['visibility'] !== 'draft';
         $validated['auto_grade']            = $request->boolean('auto_grade');
         $validated['exam_mode']             = $request->boolean('exam_mode');
         $validated['zero_on_cheat']         = $request->boolean('zero_on_cheat');
-        $validated['max_violations']        = (int) ($request->input('max_violations', 3));
+        $validated['max_violations']        = (int) $request->input('max_violations', 3);
         $validated['randomize_questions']   = $request->boolean('randomize_questions');
-        $validated['max_attempts']          = $request->filled('max_attempts') ? (int)$request->input('max_attempts') : null;
-        $validated['questions_per_attempt'] = $request->filled('questions_per_attempt') ? (int)$request->input('questions_per_attempt') : null;
+        $validated['max_attempts']          = $request->filled('max_attempts') ? (int) $request->input('max_attempts') : null;
+        $validated['questions_per_attempt'] = $request->filled('questions_per_attempt') ? (int) $request->input('questions_per_attempt') : null;
+        $validated['starts_at']             = $request->filled('starts_at') ? $validated['starts_at'] : null;
+        $validated['ends_at']               = $request->filled('ends_at') ? $validated['ends_at'] : null;
+
+        return $validated;
+    }
+
+    /**
+     * Mettre à jour un quiz
+     * Accessible au créateur ET aux collaborateurs
+     */
+    public function update(Request $request, Quiz $quiz)
+    {
+        if (! $quiz->canBeManagedBy(auth()->user())) abort(403);
+
+        $validated = $request->validate($this->rules(), $this->messages());
+        $validated = $this->normalize($request, $validated);
 
         $quiz->update($validated);
 
-        return redirect()->route('quizzes.edit', $quiz)
+        return redirect()->route('quizzes.index', $quiz)
             ->with('success', 'Évaluation mise à jour avec succès.');
     }
 
     /**
-     * Basculer le verrou d'un quiz (bloquer/debloquer)
+     * Basculer le verrou d'un quiz (créateur ET collaborateurs)
      */
     public function toggleLock(Quiz $quiz)
     {
-        if ($quiz->user_id !== auth()->id()) {
-            abort(403);
-        }
+        if (! $quiz->canBeManagedBy(auth()->user())) abort(403);
 
         $quiz->update(['is_locked' => ! $quiz->is_locked]);
 

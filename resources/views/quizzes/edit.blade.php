@@ -25,10 +25,24 @@
                 <div class="card-body p-4">
                     <h5 class="card-title mb-4">Modifier l'évaluation</h5>
 
-                    @if($errors->any())
+                    @if(session('success'))
+                        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    @endif
+
+                    @if(session('error'))
                         <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    @endif
+
+                    @if($errors->any())
+                        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert" id="form-errors">
                             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                            <strong>Erreurs :</strong>
+                            <strong>Impossible d'enregistrer. Veuillez corriger :</strong>
                             <ul class="mb-0 mt-1">
                                 @foreach($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -38,7 +52,8 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('quizzes.update', $quiz) }}">
+                    {{-- ===== FORMULAIRE PRINCIPAL ===== --}}
+                    <form method="POST" action="{{ route('quizzes.update', $quiz) }}" id="quiz-edit-form">
                         @csrf
                         @method('PUT')
 
@@ -47,12 +62,9 @@
                             <label for="title" class="form-label fw-semibold">
                                 <i class="bi bi-card-heading me-1"></i>Titre de l'évaluation *
                             </label>
-                            <input type="text" 
-                                   name="title" 
-                                   id="title" 
+                            <input type="text" name="title" id="title"
                                    class="form-control @error('title') is-invalid @enderror"
-                                   value="{{ old('title', $quiz->title) }}" 
-                                   required>
+                                   value="{{ old('title', $quiz->title) }}" required>
                             @error('title')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -63,10 +75,11 @@
                             <label for="description" class="form-label fw-semibold">
                                 <i class="bi bi-text-paragraph me-1"></i>Description
                             </label>
-                            <textarea name="description" 
-                                      id="description" 
-                                      rows="3"
-                                      class="form-control">{{ old('description', $quiz->description) }}</textarea>
+                            <textarea name="description" id="description" rows="3"
+                                      class="form-control @error('description') is-invalid @enderror">{{ old('description', $quiz->description) }}</textarea>
+                            @error('description')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <!-- Durée -->
@@ -74,23 +87,18 @@
                             <label for="duration" class="form-label fw-semibold">
                                 <i class="bi bi-clock me-1"></i>Durée (en minutes) *
                             </label>
-                            <input type="number" 
-                                   name="duration" 
-                                   id="duration" 
-                                   min="1" 
-                                   max="300"
+                            <input type="number" name="duration" id="duration" min="1" max="300"
                                    class="form-control @error('duration') is-invalid @enderror"
-                                   value="{{ old('duration', $quiz->duration) }}" 
-                                   required>
+                                   value="{{ old('duration', $quiz->duration) }}" required>
                             @error('duration')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
-                        <!-- Fenetre de passage -->
+                        <!-- Fenêtre de passage -->
                         <div class="mb-4">
                             <label class="form-label fw-semibold">
-                                <i class="bi bi-calendar-range me-1"></i>Fenetre de passage (optionnel)
+                                <i class="bi bi-calendar-range me-1"></i>Fenêtre de passage (optionnel)
                             </label>
                             <p class="text-muted small mb-3">
                                 Définissez le créneau pendant lequel les apprenants peuvent démarrer.
@@ -99,7 +107,7 @@
                             <div class="row g-3">
                                 <div class="col-12 col-md-6">
                                     <label for="starts_at" class="form-label small fw-semibold">
-                                        <i class="bi bi-calendar-check me-1"></i>Début de la fenetre
+                                        <i class="bi bi-calendar-check me-1"></i>Début de la fenêtre
                                     </label>
                                     <input type="datetime-local" name="starts_at" id="starts_at"
                                            class="form-control @error('starts_at') is-invalid @enderror"
@@ -111,7 +119,7 @@
                                 </div>
                                 <div class="col-12 col-md-6">
                                     <label for="ends_at" class="form-label small fw-semibold">
-                                        <i class="bi bi-calendar-x me-1"></i>Fin de la fenetre
+                                        <i class="bi bi-calendar-x me-1"></i>Fin de la fenêtre
                                     </label>
                                     <input type="datetime-local" name="ends_at" id="ends_at"
                                            class="form-control @error('ends_at') is-invalid @enderror"
@@ -134,10 +142,10 @@
                             @endif
                         </div>
 
-                        <!-- Verrou -->
+                        <!-- Verrou (le bouton est relié au formulaire séparé via form="lock-form") -->
                         <div class="mb-4">
                             <label class="form-label fw-semibold">
-                                <i class="bi bi-shield-lock me-1"></i>Controle d'acces
+                                <i class="bi bi-shield-lock me-1"></i>Contrôle d'accès
                             </label>
                             <div class="p-3 rounded border d-flex align-items-center justify-content-between flex-wrap gap-3">
                                 <div>
@@ -158,16 +166,14 @@
                                         @endif
                                     </div>
                                 </div>
-                                <form method="POST" action="{{ route('quizzes.toggle-lock', $quiz) }}">
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm {{ $quiz->is_locked ? 'btn-primary' : 'btn-outline-secondary' }}">
-                                        @if($quiz->is_locked)
-                                            <i class="bi bi-unlock me-1"></i>Déverrouiller
-                                        @else
-                                            <i class="bi bi-lock me-1"></i>Verrouiller
-                                        @endif
-                                    </button>
-                                </form>
+                                <button type="submit" form="lock-form"
+                                        class="btn btn-sm {{ $quiz->is_locked ? 'btn-primary' : 'btn-outline-secondary' }}">
+                                    @if($quiz->is_locked)
+                                        <i class="bi bi-unlock me-1"></i>Déverrouiller
+                                    @else
+                                        <i class="bi bi-lock me-1"></i>Verrouiller
+                                    @endif
+                                </button>
                             </div>
                         </div>
 
@@ -177,12 +183,14 @@
                                 <i class="bi bi-eye me-1"></i>Visibilité *
                             </label>
 
+                            @php $currentVisibility = old('visibility', $quiz->visibility ?: 'draft'); @endphp
+
                             <div class="d-flex flex-column gap-2 mt-2">
                                 <label class="d-flex align-items-start gap-3 p-3 border rounded visibility-option"
                                        for="vis_draft" style="cursor:pointer;">
                                     <input class="form-check-input mt-1 flex-shrink-0"
                                            type="radio" name="visibility" id="vis_draft" value="draft"
-                                           {{ old('visibility', $quiz->visibility) === 'draft' ? 'checked' : '' }}>
+                                           {{ $currentVisibility === 'draft' ? 'checked' : '' }}>
                                     <div>
                                         <div class="fw-semibold d-flex align-items-center gap-2">
                                             <i class="bi bi-file-earmark text-muted"></i>Brouillon
@@ -195,7 +203,7 @@
                                        for="vis_public" style="cursor:pointer;">
                                     <input class="form-check-input mt-1 flex-shrink-0"
                                            type="radio" name="visibility" id="vis_public" value="public"
-                                           {{ old('visibility', $quiz->visibility) === 'public' ? 'checked' : '' }}>
+                                           {{ $currentVisibility === 'public' ? 'checked' : '' }}>
                                     <div>
                                         <div class="fw-semibold d-flex align-items-center gap-2">
                                             <i class="bi bi-globe2 text-brand"></i>Public
@@ -208,7 +216,7 @@
                                        for="vis_private" style="cursor:pointer;">
                                     <input class="form-check-input mt-1 flex-shrink-0"
                                            type="radio" name="visibility" id="vis_private" value="private"
-                                           {{ old('visibility', $quiz->visibility) === 'private' ? 'checked' : '' }}>
+                                           {{ $currentVisibility === 'private' ? 'checked' : '' }}>
                                     <div>
                                         <div class="fw-semibold d-flex align-items-center gap-2">
                                             <i class="bi bi-lock text-brand"></i>Privé - sur invitation
@@ -217,6 +225,9 @@
                                     </div>
                                 </label>
                             </div>
+                            @error('visibility')
+                                <div class="text-danger small mt-2">{{ $message }}</div>
+                            @enderror
 
                             @if($quiz->visibility === 'private')
                                 <div class="mt-3">
@@ -243,10 +254,11 @@
                                             <i class="bi bi-check2-circle me-2" style="color:var(--brand);"></i>Correction et note automatiques
                                         </div>
                                         <div class="text-muted small">
-                                            Les QCM sont corrigés automatiquement. L'apprenant voit sa note immédiatement apres soumission.
+                                            Les QCM sont corrigés automatiquement. L'apprenant voit sa note immédiatement après soumission.
                                         </div>
                                     </label>
                                 </div>
+
                                 <div class="d-flex align-items-start gap-3 p-3 border rounded">
                                     <input class="form-check-input mt-1 flex-shrink-0"
                                            type="checkbox" name="exam_mode" id="exam_mode" value="1"
@@ -256,17 +268,18 @@
                                             <i class="bi bi-camera-video me-2" style="color:var(--brand);"></i>Mode examen - surveillance stricte
                                         </div>
                                         <div class="text-muted small">
-                                            Plein écran obligatoire, detection de quitter l'écran, blocage automatique apres violations.
+                                            Plein écran obligatoire, détection de sortie de l'écran, blocage automatique après violations.
                                         </div>
                                     </label>
                                 </div>
+
                                 <div class="d-flex align-items-start gap-3 p-3 border rounded">
                                     <input class="form-check-input mt-1 flex-shrink-0"
                                            type="checkbox" name="zero_on_cheat" id="zero_on_cheat" value="1"
                                            {{ old('zero_on_cheat', $quiz->zero_on_cheat) ? 'checked' : '' }}>
                                     <label for="zero_on_cheat" class="mb-0" style="cursor:pointer;">
                                         <div class="fw-semibold">
-                                            <i class="bi bi-x-circle me-2 text-muted"></i>Note 0 en cas de triche detectée
+                                            <i class="bi bi-x-circle me-2 text-muted"></i>Note 0 en cas de triche détectée
                                         </div>
                                         <div class="text-muted small">
                                             Si le seuil de violations est atteint, la note finale est automatiquement mise à 0.
@@ -283,7 +296,7 @@
                                             <i class="bi bi-shuffle me-2" style="color:var(--brand);"></i>Questions aléatoires
                                         </div>
                                         <div class="text-muted small">
-                                            Ordre différent à chaque tentative. Une question n'apparait qu'une seule fois par tentative.
+                                            Ordre différent à chaque tentative. Une question n'apparaît qu'une seule fois par tentative.
                                         </div>
                                     </label>
                                 </div>
@@ -295,8 +308,8 @@
                                     </label>
                                     <div class="d-flex align-items-center gap-3">
                                         <input type="number" name="max_attempts" id="max_attempts"
-                                               class="form-control" style="max-width:120px;"
-                                               min="1" max="20"
+                                               class="form-control @error('max_attempts') is-invalid @enderror"
+                                               style="max-width:120px;" min="1" max="20"
                                                value="{{ old('max_attempts', $quiz->max_attempts) }}"
                                                placeholder="Illimité">
                                         <span class="text-muted small">Vide = illimitées</span>
@@ -313,8 +326,8 @@
                                     </label>
                                     <div class="d-flex align-items-center gap-3">
                                         <input type="number" name="questions_per_attempt" id="questions_per_attempt"
-                                               class="form-control" style="max-width:120px;"
-                                               min="1"
+                                               class="form-control @error('questions_per_attempt') is-invalid @enderror"
+                                               style="max-width:120px;" min="1"
                                                value="{{ old('questions_per_attempt', $quiz->questions_per_attempt) }}"
                                                placeholder="Toutes">
                                         <span class="text-muted small">Vide = toutes. Ex: 20 tirées sur 50.</span>
@@ -323,19 +336,23 @@
                                         <div class="text-danger small mt-1">{{ $message }}</div>
                                     @enderror
                                 </div>
+
+                                {{-- Violations tolérées --}}
                                 <div class="p-3 border rounded">
                                     <label for="max_violations" class="form-label fw-semibold small mb-2">
                                         <i class="bi bi-exclamation-triangle me-1"></i>Violations tolérées avant blocage
                                     </label>
                                     <div class="d-flex align-items-center gap-3">
                                         <input type="range" name="max_violations" id="max_violations"
-                                               class="form-range flex-grow-1"
-                                               min="1" max="10"
+                                               class="form-range flex-grow-1" min="1" max="10"
                                                value="{{ old('max_violations', $quiz->max_violations ?? 3) }}"
                                                oninput="document.getElementById('violations_val').textContent = this.value">
                                         <span id="violations_val" class="badge fw-bold"
                                               style="background:var(--brand);min-width:40px;font-size:.9rem;">{{ old('max_violations', $quiz->max_violations ?? 3) }}</span>
                                     </div>
+                                    @error('max_violations')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
@@ -350,9 +367,24 @@
                             </button>
                         </div>
                     </form>
+                    {{-- ===== FIN FORMULAIRE PRINCIPAL ===== --}}
+
+                    {{-- Formulaire de verrouillage : SÉPARÉ, jamais imbriqué --}}
+                    <form method="POST" action="{{ route('quizzes.toggle-lock', $quiz) }}" id="lock-form" class="d-none">
+                        @csrf
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+@if($errors->any())
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var box = document.getElementById('form-errors');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+</script>
+@endif
 @endsection
