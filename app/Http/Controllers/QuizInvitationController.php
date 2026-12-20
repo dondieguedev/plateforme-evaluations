@@ -254,25 +254,12 @@ class QuizInvitationController extends Controller{
     }
 
     // ──────────────────────────────────────────────
-    // Vérification propriétaire
+    // Vérification propriétaire OU collaborateur
     // ──────────────────────────────────────────────
-    private function authorizeOwner(Quiz $quiz): void  {
-        
-        $user = Auth::user();
-
-        $user = Auth::user();
-
-        // Le créateur a toujours accès
-        if ($quiz->user_id === $user->id) {
-            return;
-        }
-
-        if ($quiz->visibility === 'draft') {
-            abort(403, 'Cette évaluation n\'est pas encore disponible.');
-        }
-
-        if ($quiz->visibility === 'private' && ! $quiz->userIsInvited($user)) {
-            abort(403, 'Vous n\'avez pas été invité(e) à cette évaluation.');
+    private function authorizeOwner(Quiz $quiz): void
+    {
+        if (! $quiz->canBeManagedBy(Auth::user())) {
+            abort(403, 'Vous n\'avez pas acces a la gestion de cette evaluation.');
         }
     }
 }

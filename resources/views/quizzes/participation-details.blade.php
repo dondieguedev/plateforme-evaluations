@@ -353,7 +353,7 @@
                                         </div>
                                     @endif
                                 @else
-                                    <strong>{{ $userAnswer->answer_content ?? 'Aucune réponse' }}</strong>
+                                    <strong>{{ is_array($userAnswer->answer_content) ? implode(', ', $userAnswer->answer_content) : ($userAnswer->answer_content ?? 'Aucune réponse') }}</strong>
                                 @endif
                                 
                                 @if($userAnswer->file_path)

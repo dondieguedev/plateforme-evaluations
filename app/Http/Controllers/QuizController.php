@@ -219,12 +219,13 @@ class QuizController extends Controller
     {
         if (! $quiz->canBeManagedBy(auth()->user())) abort(403);
 
-        // Charger les réponses avec le décodage JSON de answer_content
+        $questions = $quiz->questions()->get();
+
+        // Charger et décoder les réponses
         $answers = $participation->answers()
             ->with('question')
             ->get()
             ->map(function ($answer) {
-                // Décoder answer_content si c'est une chaîne JSON
                 if (is_string($answer->answer_content)) {
                     $decoded = json_decode($answer->answer_content, true);
                     if (json_last_error() === JSON_ERROR_NONE) {
@@ -238,10 +239,8 @@ class QuizController extends Controller
         $pointsTotal  = $questions->sum('points');
         $scorePercent = $pointsTotal > 0 ? round(($pointsEarned / $pointsTotal) * 100, 1) : 0;
 
-        // Logs de violations
         $violationLogs = $participation->violationLogs()->get();
 
-        // Toutes les tentatives de cet apprenant sur ce quiz
         $allAttempts = \App\Models\Participation::where('quiz_id', $quiz->id)
             ->where('user_id', $participation->user_id)
             ->orderBy('attempt_number')
