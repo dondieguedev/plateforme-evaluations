@@ -14,6 +14,33 @@
         </a>
     </div>
 
+    {{-- Bandeau politique de score --}}
+    @php
+        $policyLabels = [
+            'best'    => 'Meilleure note retenue',
+            'worst'   => 'Note la plus faible retenue',
+            'average' => 'Moyenne des tentatives',
+            'last'    => 'Dernière tentative uniquement',
+        ];
+    @endphp
+    <div class="alert alert-primary d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+        <div>
+            <i class="bi bi-trophy me-2"></i>
+            <strong>Politique de note finale :</strong>
+            {{ $policyLabels[$quiz->score_policy] ?? $quiz->score_policy }}
+            @if($quiz->max_attempts)
+                &nbsp;&bull;&nbsp;<i class="bi bi-arrow-repeat me-1"></i>Max {{ $quiz->max_attempts }} tentative(s)
+            @endif
+        </div>
+        <form method="POST" action="{{ route('quizzes.re-correct-all', $quiz) }}"
+              onsubmit="return confirm('Recorriger toutes les tentatives avec les réponses actuelles ?')">
+            @csrf
+            <button type="submit" class="btn btn-primary btn-sm">
+                <i class="bi bi-arrow-clockwise me-2"></i>Recorriger tout automatiquement
+            </button>
+        </form>
+    </div>
+
     <div class="row">
         <div class="col-md-3 mb-4">
             <div class="card">

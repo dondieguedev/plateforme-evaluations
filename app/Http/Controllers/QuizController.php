@@ -59,8 +59,9 @@ class QuizController extends Controller
             'zero_on_cheat'        => 'nullable',
             'max_violations'       => 'nullable|integer|min:1|max:10',
             'randomize_questions'  => 'nullable',
-            'max_attempts'         => 'nullable|integer|min:1|max:20',
-            'questions_per_attempt'=> 'nullable|integer|min:1',
+            'max_attempts'          => 'nullable|integer|min:1|max:20',
+            'questions_per_attempt' => 'nullable|integer|min:1',
+            'score_policy'          => 'required|in:best,worst,average,last',
         ]);
 
         $validated['user_id']               = auth()->id();
@@ -117,6 +118,7 @@ class QuizController extends Controller
             'randomize_questions'   => 'nullable',
             'max_attempts'          => 'nullable|integer|min:1|max:20',
             'questions_per_attempt' => 'nullable|integer|min:1',
+            'score_policy'          => 'required|in:best,worst,average,last',
         ];
     }
 
@@ -163,6 +165,7 @@ class QuizController extends Controller
         $validated['questions_per_attempt'] = $request->filled('questions_per_attempt') ? (int) $request->input('questions_per_attempt') : null;
         $validated['starts_at']             = $request->filled('starts_at') ? $validated['starts_at'] : null;
         $validated['ends_at']               = $request->filled('ends_at') ? $validated['ends_at'] : null;
+        $validated['score_policy']          = $validated['score_policy'] ?? 'best';
 
         return $validated;
     }
@@ -182,6 +185,95 @@ class QuizController extends Controller
 
         return redirect()->route('quizzes.index', $quiz)
             ->with('success', 'Évaluation mise à jour avec succès.');
+    }
+
+    /**
+     * Recorriger toutes les tentatives de tous les apprenants
+     * Applique les réponses correctes actuelles des questions
+     */
+    public function reCorrectAll(Quiz $quiz)
+    {
+        if (! $quiz->canBeManagedBy(auth()->user())) abort(403);
+
+        $questions = $quiz->questions()->get()->keyBy('id');
+        $count     = 0;
+
+        $participations = $quiz->participations()
+            ->whereIn('status', ['completed', 'graded'])
+            ->with('answers')
+            ->get();
+
+        foreach ($participations as $participation) {
+            $pointsEarned = 0;
+            $pointsTotal  = 0;
+
+            foreach ($participation->answers as $answer) {
+                $question = $questions->get($answer->question_id);
+                if (! $question) continue;
+
+                $pointsTotal += $question->points;
+
+                // Recalculer le score selon le type de question
+                $newScore = match ($question->type) {
+                    'multiple_choice' => $this->gradeMultipleChoice($question, $answer),
+                    'multiple_answer' => $this->gradeMultipleAnswer($question, $answer),
+                    default           => $answer->score ?? 0,
+                };
+
+                if (in_array($question->type, ['multiple_choice', 'multiple_answer'])) {
+                    $answer->update([
+                        'score'    => $newScore,
+                        'feedback' => $newScore > 0 ? 'Corrigé automatiquement' : 'Réponse incorrecte',
+                    ]);
+                }
+
+                $pointsEarned += $newScore;
+            }
+
+            $scorePercent = $pointsTotal > 0 ? round(($pointsEarned / $pointsTotal) * 100, 2) : 0;
+
+            $participation->update([
+                'points_earned' => round($pointsEarned, 2),
+                'points_total'  => $pointsTotal,
+                'score'         => $scorePercent,
+                'status'        => 'graded',
+            ]);
+
+            $count++;
+        }
+
+        return redirect()->route('quizzes.participations', $quiz)
+            ->with('success', "Recorrection terminée : {$count} participation(s) mise(s) à jour avec les réponses actuelles.");
+    }
+
+    private function gradeMultipleChoice($question, $answer): float
+    {
+        $userAnswer    = $answer->answer_content;
+        $correctAnswer = $question->correct_answer;
+
+        if (is_string($userAnswer)) {
+            $decoded = json_decode($userAnswer, true);
+            if (json_last_error() === JSON_ERROR_NONE) $userAnswer = $decoded;
+        }
+
+        return $userAnswer == $correctAnswer ? $question->points : 0;
+    }
+
+    private function gradeMultipleAnswer($question, $answer): float
+    {
+        $user    = $answer->answer_content;
+        $correct = $question->correct_answer;
+
+        if (is_string($user))    { $u = json_decode($user, true);    if (json_last_error() === JSON_ERROR_NONE) $user = $u; }
+        if (is_string($correct)) { $c = json_decode($correct, true); if (json_last_error() === JSON_ERROR_NONE) $correct = $c; }
+
+        $userArr    = is_array($user)    ? $user    : [];
+        $correctArr = is_array($correct) ? $correct : [];
+
+        sort($userArr);
+        sort($correctArr);
+
+        return $userArr == $correctArr ? $question->points : 0;
     }
 
     /**

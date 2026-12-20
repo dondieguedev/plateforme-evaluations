@@ -26,6 +26,7 @@ class Quiz extends Model
         'randomize_questions',
         'max_attempts',
         'questions_per_attempt',
+        'score_policy',
     ];
 
     protected $casts = [
@@ -172,6 +173,52 @@ class Quiz extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Calcule la note finale d'un apprenant selon la politique de score
+     * Retourne ['score' => %, 'points_earned' => X, 'points_total' => Y, 'attempt_count' => N]
+     */
+    public function computeFinalScore(\App\Models\User $user): array
+    {
+        $attempts = $this->participations()
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['completed', 'graded'])
+            ->whereNotNull('score')
+            ->orderBy('attempt_number')
+            ->get();
+
+        if ($attempts->isEmpty()) {
+            return ['score' => null, 'points_earned' => null, 'points_total' => null, 'attempt_count' => 0];
+        }
+
+        $pointsTotal = $this->questions()->sum('points');
+
+        $chosen = match ($this->score_policy) {
+            'best'    => $attempts->sortByDesc('score')->first(),
+            'worst'   => $attempts->sortBy('score')->first(),
+            'last'    => $attempts->last(),
+            'average' => null, // traite séparément
+            default   => $attempts->sortByDesc('score')->first(),
+        };
+
+        if ($this->score_policy === 'average') {
+            $avgScore        = round($attempts->avg('score'), 2);
+            $avgPointsEarned = $pointsTotal > 0 ? round($avgScore * $pointsTotal / 100, 2) : 0;
+            return [
+                'score'         => $avgScore,
+                'points_earned' => $avgPointsEarned,
+                'points_total'  => $pointsTotal,
+                'attempt_count' => $attempts->count(),
+            ];
+        }
+
+        return [
+            'score'         => $chosen->score,
+            'points_earned' => $chosen->points_earned,
+            'points_total'  => $chosen->points_total ?? $pointsTotal,
+            'attempt_count' => $attempts->count(),
+        ];
     }
 
     /**

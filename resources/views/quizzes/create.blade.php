@@ -249,6 +249,20 @@
                                     </label>
                                 </div>
 
+                                {{-- Politique de note finale --}}
+                                <div class="p-3 border rounded">
+                                    <label for="score_policy" class="form-label fw-semibold small mb-2">
+                                        <i class="bi bi-trophy me-1"></i>Note finale (en cas de plusieurs tentatives)
+                                    </label>
+                                    <select name="score_policy" id="score_policy" class="form-select">
+                                        <option value="best"    {{ old('score_policy','best') === 'best'    ? 'selected' : '' }}>Meilleure note</option>
+                                        <option value="worst"   {{ old('score_policy','best') === 'worst'   ? 'selected' : '' }}>Note la plus faible</option>
+                                        <option value="average" {{ old('score_policy','best') === 'average' ? 'selected' : '' }}>Moyenne des tentatives</option>
+                                        <option value="last"    {{ old('score_policy','best') === 'last'    ? 'selected' : '' }}>Dernière tentative uniquement</option>
+                                    </select>
+                                    <div class="form-text">S'applique lorsque l'apprenant a effectué plusieurs tentatives.</div>
+                                </div>
+
                                 {{-- Nombre de tentatives --}}
                                 <div class="p-3 border rounded">
                                     <label for="max_attempts" class="form-label fw-semibold small mb-2">

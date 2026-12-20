@@ -301,6 +301,19 @@
                                     </label>
                                 </div>
 
+                                {{-- Politique de note finale --}}
+                                <div class="p-3 border rounded">
+                                    <label for="score_policy" class="form-label fw-semibold small mb-2">
+                                        <i class="bi bi-trophy me-1"></i>Note finale (en cas de plusieurs tentatives)
+                                    </label>
+                                    <select name="score_policy" id="score_policy" class="form-select">
+                                        @foreach(['best'=>'Meilleure note','worst'=>'Note la plus faible','average'=>'Moyenne des tentatives','last'=>'Dernière tentative uniquement'] as $val => $label)
+                                            <option value="{{ $val }}" {{ old('score_policy', $quiz->score_policy ?? 'best') === $val ? 'selected' : '' }}>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <div class="form-text">S'applique lorsque l'apprenant a effectué plusieurs tentatives.</div>
+                                </div>
+
                                 {{-- Nombre de tentatives --}}
                                 <div class="p-3 border rounded">
                                     <label for="max_attempts" class="form-label fw-semibold small mb-2">

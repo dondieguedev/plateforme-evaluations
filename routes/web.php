@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/quizzes/{quiz}/questions', [QuizController::class, 'questions'])->name('quizzes.questions');
     Route::get('/quizzes/{quiz}/participations', [QuizController::class, 'participations'])->name('quizzes.participations');
     Route::post('/quizzes/{quiz}/toggle-lock', [QuizController::class, 'toggleLock'])->name('quizzes.toggle-lock');
+    Route::post('/quizzes/{quiz}/re-correct-all', [QuizController::class, 'reCorrectAll'])->name('quizzes.re-correct-all');
 
     // Surveillants / collaborateurs
     Route::get('/quizzes/{quiz}/collaborators', [QuizCollaboratorController::class, 'index'])->name('quizzes.collaborators');
