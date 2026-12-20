@@ -39,9 +39,10 @@
                     $canAllowNewAttempt = !$quiz->max_attempts || $attemptsDone < $quiz->max_attempts;
                 @endphp
                 @if($canAllowNewAttempt)
+
                     <form action="{{ route('quizzes.participation.authorize-repass', [$quiz, $participation]) }}"
                           method="POST" class="d-inline"
-                          onsubmit="return confirm('Autoriser {{ $participation->user->name ?? \'cet apprenant\' }} à effectuer une nouvelle tentative ?')">
+                          onsubmit="return confirm({{ Js::from('Autoriser ' . ($participation->user->name ?? "cet apprenant") . ' à effectuer une nouvelle tentative ?') }})">
                         @csrf
                         <button type="submit" class="btn btn-outline-primary">
                             <i class="bi bi-plus-circle me-2"></i>Autoriser une nouvelle tentative
