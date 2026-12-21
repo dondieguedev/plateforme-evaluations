@@ -26,12 +26,12 @@
 
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 class="card-title mb-0">Liste de vos évaluations</h5>
-                <a href="{{ route('quizzes.create') }}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle me-2"></i>Nouvelle Évaluation
-                </a>
-            </div>
+        <div class="d-flex justify-content-between align-items-start align-items-sm-center mb-4 flex-wrap gap-2">
+            <h5 class="card-title mb-0">Liste de vos évaluations</h5>
+            <a href="{{ route('quizzes.create') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle me-2"></i>Nouvelle Évaluation
+            </a>
+        </div>
 
             @if($quizzes->isEmpty())
                 <div class="text-center py-5">

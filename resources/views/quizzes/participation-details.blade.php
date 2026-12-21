@@ -18,7 +18,7 @@
                 @endif
             </p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap gap-2 participation-actions">
             <a href="{{ route('quizzes.participations', $quiz) }}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-2"></i>Retour
             </a>

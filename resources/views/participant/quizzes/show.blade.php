@@ -43,58 +43,53 @@
             </div>
 
             <!-- Informations du quiz -->
-            <div class="row g-4 mb-5">
-                <div class="col-md-4">
-                    <div class="card bg-primary bg-opacity-10 border-primary border">
-                        <div class="card-body">
+            <div class="row g-3 mb-5 quiz-info-cards">
+                <div class="col-12 col-sm-4">
+                    <div class="card border rounded h-100" style="background:var(--brand-tint);border-color:var(--brand-tint-strong)!important;">
+                        <div class="card-body py-3">
                             <div class="d-flex align-items-center">
-                                <div class="bg-primary text-white rounded-circle p-3 me-3">
-                                    <i class="bi bi-clock fs-4"></i>
+                                <div class="rounded-circle p-2 me-3 flex-shrink-0" style="background:var(--brand);">
+                                    <i class="bi bi-clock text-white fs-5"></i>
                                 </div>
                                 <div>
-                                    <h6 class="text-primary mb-1">Durée</h6>
-                                    <h4 class="fw-bold">{{ $quiz->duration }} min</h4>
+                                    <div class="small text-muted">Durée</div>
+                                    <h4 class="fw-bold mb-0">{{ $quiz->duration }} min</h4>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                
-                <div class="col-md-4">
-                    <div class="card bg-brand bg-opacity-10 border-brand border">
-                        <div class="card-body">
+
+                <div class="col-12 col-sm-4">
+                    <div class="card border rounded h-100" style="background:var(--brand-tint);border-color:var(--brand-tint-strong)!important;">
+                        <div class="card-body py-3">
                             <div class="d-flex align-items-center">
-                                <div class="bg-brand text-white rounded-circle p-3 me-3">
-                                    <i class="bi bi-question-circle fs-4"></i>
+                                <div class="rounded-circle p-2 me-3 flex-shrink-0" style="background:var(--brand);">
+                                    <i class="bi bi-question-circle text-white fs-5"></i>
                                 </div>
                                 <div>
-                                    <h6 class="text-brand mb-1">Questions</h6>
-                                    <h4 class="fw-bold">{{ $quiz->questions->count() }}</h4>
+                                    <div class="small text-muted">Questions</div>
+                                    <h4 class="fw-bold mb-0">{{ $quiz->questions->count() }}</h4>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                
-                <div class="col-md-4">
-                    <div class="card {{ $participation ? 'bg-brand-tint border-brand' : 'bg-brand-tint border-brand' }} border">
-                        <div class="card-body">
+
+                <div class="col-12 col-sm-4">
+                    <div class="card border rounded h-100" style="background:var(--brand-tint);border-color:var(--brand-tint-strong)!important;">
+                        <div class="card-body py-3">
                             <div class="d-flex align-items-center">
-                                <div class="bg-brand text-white rounded-circle p-3 me-3">
-                                    <i class="bi bi-{{ $participation ? 'check-circle' : 'play-circle' }} fs-4"></i>
+                                <div class="rounded-circle p-2 me-3 flex-shrink-0" style="background:var(--brand);">
+                                    <i class="bi bi-{{ $participation ? 'check-circle' : 'play-circle' }} text-white fs-5"></i>
                                 </div>
                                 <div>
-                                    <h6 class="text-brand mb-1">Statut</h6>
-                                    <h4 class="fw-bold">
+                                    <div class="small text-muted">Statut</div>
+                                    <h4 class="fw-bold mb-0">
                                         @if($participation)
-                                            @if($participation->status === 'completed' || $participation->status === 'graded')
-                                                Terminé
-                                            @else
-                                                En cours
-                                            @endif
-                                        @else
-                                            Disponible
-                                        @endif
+                                            @if($participation->status === 'completed' || $participation->status === 'graded') Terminé
+                                            @else En cours @endif
+                                        @else Disponible @endif
                                     </h4>
                                 </div>
                             </div>

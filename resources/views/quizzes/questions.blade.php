@@ -30,20 +30,20 @@
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
             <!-- En-tête -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
                 <div>
                     <h5 class="card-title mb-1">{{ $quiz->title }}</h5>
-                    <p class="text-muted mb-0">
-                        <i class="bi bi-clock me-1"></i>{{ $quiz->duration }} minutes • 
-                        <i class="bi bi-question-circle me-1 ms-3"></i>{{ $questions->count() }} questions
+                    <p class="text-muted mb-0 small">
+                        <i class="bi bi-clock me-1"></i>{{ $quiz->duration }} min
+                        <span class="ms-2"><i class="bi bi-question-circle me-1"></i>{{ $questions->count() }} questions</span>
                     </p>
                 </div>
-                <div class="btn-group" role="group">
-                    <a href="{{ route('quizzes.index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-2"></i>Retour
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('quizzes.index') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i>Retour
                     </a>
-                    <a href="{{ route('questions.create', $quiz) }}" class="btn btn-primary">
-                        <i class="bi bi-plus-circle me-2"></i>Ajouter une question
+                    <a href="{{ route('questions.create', $quiz) }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i>Ajouter
                     </a>
                 </div>
             </div>

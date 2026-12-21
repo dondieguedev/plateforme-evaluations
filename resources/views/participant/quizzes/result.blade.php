@@ -198,32 +198,29 @@
                     <!-- Barre de progression -->
                     @php
                         $totalPoints = $questions->sum('points');
-                        $userScore = $participation->score ?? 0;
-                        $percentage = $totalPoints > 0 ? round(($userScore / $totalPoints) * 100) : 0;
-                        
-                        // Déterminer la couleur selon le score
-                        if ($percentage >= 80) {
-                            $scoreColor = 'success';
-                        } elseif ($percentage >= 50) {
-                            $scoreColor = 'warning';
-                        } else {
-                            $scoreColor = 'danger';
-                        }
+                        $userScore   = $participation->points_earned ?? $participation->score ?? 0;
+                        $maxPts      = $participation->points_total ?? $totalPoints;
+                        $percentage  = $maxPts > 0 ? round(($userScore / $maxPts) * 100) : 0;
+                        $scoreColor  = 'brand'; // monochrome
                     @endphp
                     
                     <div class="mb-4">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
                             <span class="fw-medium">Progression du score</span>
-                            <span class="fw-bold text-{{ $scoreColor }}">
-                                {{ $userScore }} / {{ $totalPoints }} points ({{ $percentage }}%)
+                            <span class="fw-bold" style="color:var(--brand);">
+                                @if($participation->points_earned !== null)
+                                    {{ $participation->points_earned }} / {{ $participation->points_total ?? $totalPoints }} pts ({{ $percentage }}%)
+                                @else
+                                    {{ $percentage }}%
+                                @endif
                             </span>
                         </div>
                         <div class="progress" style="height: 10px;">
-                            <div class="progress-bar bg-{{ $scoreColor }}" 
-                                 role="progressbar" 
+                            <div class="progress-bar"
+                                 role="progressbar"
                                  style="width: {{ $percentage }}%"
-                                 aria-valuenow="{{ $percentage }}" 
-                                 aria-valuemin="0" 
+                                 aria-valuenow="{{ $percentage }}"
+                                 aria-valuemin="0"
                                  aria-valuemax="100">
                             </div>
                         </div>

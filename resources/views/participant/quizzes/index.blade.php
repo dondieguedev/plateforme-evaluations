@@ -105,6 +105,7 @@
     @endif
 </div>
 
+@push('styles')
 <style>
 .line-clamp-2 {
     display: -webkit-box;
@@ -112,11 +113,11 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-
+.hover-shadow { transition: transform .2s, box-shadow .2s; }
 .hover-shadow:hover {
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.12) !important;
     transform: translateY(-2px);
-    transition: all 0.3s ease;
 }
 </style>
+@endpush
 @endsection
